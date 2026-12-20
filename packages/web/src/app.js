@@ -2,10 +2,14 @@
 // No decoding happens here. All of that comes from your backend through CONTRACT.md.
 
 import { loadSettings, applySettings, bindSettingsDialog, saveSettings } from './settings.js';
-import { buildKeyList, parseKeys, Runner } from './controller.js';
+import { buildKeyList, Runner } from './controller.js';
 import { loadBackend } from './backend.js';
 import { PACKS, CUSTOM_PACK_ID } from './packs/index.js';
 import { METHODS, methodById } from './methods.js';
+import { cleanCiphertext, cleanKeyList, cleanResults, cleanText, LIMITS } from './sanitize.js';
+
+const METHOD_IDS = METHODS.map((m) => m.id);
+const safe = (value, max = 128) => cleanText(String(value ?? ''), max).text;
 
 const $ = (sel) => document.querySelector(sel);
 const els = {
@@ -77,7 +81,7 @@ const checkedValues = (name) => [...document.querySelectorAll(`input[name="${nam
 
 els.custom.value = settings.customWords.join(', ');
 els.custom.addEventListener('input', () => {
-  settings.customWords = parseKeys(els.custom.value);
+  settings.customWords = cleanKeyList(els.custom.value, LIMITS.customWords);
   saveSettings(settings);
   els.packs.querySelector(`input[value="${CUSTOM_PACK_ID}"] + span small`).textContent = String(settings.customWords.length);
   updateCount();
@@ -120,28 +124,30 @@ const runner = new Runner(backend.createSolver, settings, {
     if (q > lastQuarter && q < 4) { lastQuarter = q; say(`${q * 25} percent scanned.`); }
   },
   onTrying(method, key) {
-    const m = methodById(method);
-    els.nowMethod.textContent = m?.tag ?? method;
-    els.nowKey.textContent = key;
-    logLine(m?.tag ?? method, key);
+    const tag = methodById(method)?.tag ?? '???';
+    const k = safe(key, LIMITS.keyLength);
+    els.nowMethod.textContent = tag;
+    els.nowKey.textContent = k;
+    logLine(tag, k);
   },
   onWorkers: drawChannels,
-  onPartial(list) { results = list; drawResults(); },
+  onPartial(list) { results = cleanResults(list, METHOD_IDS); drawResults(); },
   onDone(list) {
-    results = list; setLive(false); drawResults();
+    results = cleanResults(list, METHOD_IDS); setLive(false); drawResults();
     logLine(null, list.length ? `done. best: ${list[0].key}` : 'done. nothing found', true);
     say(list.length ? `Done. Best guess uses the key ${list[0].key}.` : 'Done. No results.');
   },
   onStopped(list) {
-    results = list; setLive(false); drawResults();
+    results = cleanResults(list, METHOD_IDS); setLive(false); drawResults();
     els.progressText.textContent = 'Stopped. Showing the best guesses so far.';
     logLine(null, 'stopped', true);
     say('Stopped.');
   },
   onError(err) {
     setLive(false);
-    els.progressText.textContent = `Something went wrong: ${err.message}`;
-    logLine(null, `error: ${err.message}`, true);
+    const msg = safe(err?.message ?? 'unknown error', 300);
+    els.progressText.textContent = `Something went wrong: ${msg}`;
+    logLine(null, `error: ${msg}`, true);
     say('Something went wrong.');
     console.error(err);
   },
@@ -153,13 +159,20 @@ const runner = new Runner(backend.createSolver, settings, {
 
 els.form.addEventListener('submit', (e) => {
   e.preventDefault();
-  const ciphertext = els.cipher.value.trim();
+  const cleaned = cleanCiphertext(els.cipher.value);
+  const ciphertext = cleaned.text.trim();
   const keys = currentKeys();
-  const methods = checkedValues('method');
+  const methods = checkedValues('method').filter((id) => supported.has(id));
   if (!ciphertext) return complain('Paste some coded text first.', els.cipher);
   if (!keys.length) return complain('Type a keyword or tick a keyword pack.', els.keys);
   if (!methods.length) return complain('Tick at least one method.', els.methods.querySelector('input:not(:disabled)'));
   runner.run(ciphertext, keys, methods);
+  // Tell her when the cleaner changed something, so a result never surprises her.
+  const notes = [];
+  if (cleaned.removed) notes.push(`removed ${cleaned.removed} hidden or control character${cleaned.removed === 1 ? '' : 's'}`);
+  if (cleaned.truncated) notes.push(`cut the text to ${LIMITS.ciphertext.toLocaleString()} characters`);
+  if (keys.length >= LIMITS.keyCount) notes.push(`used the first ${LIMITS.keyCount.toLocaleString()} keywords`);
+  if (notes.length) logLine(null, `cleaner ${notes.join(', ')}`, true);
 });
 els.stop.addEventListener('click', () => runner.stop());
 
@@ -193,14 +206,17 @@ function logLine(tag, text, hit = false) {
   els.log.scrollTop = els.log.scrollHeight;
 }
 
-function drawChannels(list) {
+function drawChannels(raw) {
+  const list = Array.isArray(raw) ? raw.slice(0, 64) : [];
   const fastest = Math.max(1, ...list.map((w) => w.rate || 0));
   els.channels.replaceChildren(...list.map((w) => {
     const li = document.createElement('li');
     const name = document.createElement('span'); name.className = 'ch-name';
-    name.textContent = `CH ${String(w.id + 1).padStart(2, '0')} · ${w.rate ?? '?'}/s`;
+    const id = Number.isInteger(w?.id) ? w.id : 0;
+    const rate = Number.isFinite(Number(w?.rate)) ? Math.round(Number(w.rate)) : '?';
+    name.textContent = `CH ${String(id + 1).padStart(2, '0')} · ${rate}/s`;
     const now = document.createElement('span'); now.className = 'ch-now';
-    now.textContent = `${methodById(w.method)?.tag ?? w.method} ${w.key}`;
+    now.textContent = `${methodById(w?.method)?.tag ?? '???'} ${safe(w?.key, LIMITS.keyLength)}`;
     const bar = document.createElement('div'); bar.className = 'ch-bar';
     const fill = document.createElement('i'); fill.style.width = `${((w.rate || 0) / fastest) * 100}%`;
     bar.append(fill);

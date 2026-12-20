@@ -22,6 +22,29 @@ Then open http://localhost:8000/packages/web/
 Opening `index.html` straight from disk won't work, because browsers block module imports
 from `file://` pages.
 
+## Deploy on Vercel
+
+The site is plain static files, so there is no build step.
+
+1. In Vercel, choose Add New, then Project, and import the `codesolver` repo.
+2. Framework Preset: **Other**. Leave the build and output settings empty.
+3. Deploy. Visiting `/` sends you to `/packages/web/`.
+
+`vercel.json` adds security headers to every page, including a Content Security Policy that only
+allows this site's own scripts and styles (no inline code, no outside servers). It already allows
+WebAssembly (`'wasm-unsafe-eval'`) and workers, so your C engine and worker pool will run without
+changes. If you ever load something from another site (a font, an API), add that site to the policy.
+
+Until `packages/core/src/index.js` exists, the deployed page runs in demo mode with a banner.
+
+## Run tests
+
+```
+npm test
+```
+
+Uses Node's built-in test runner; nothing to install.
+
 ## Files
 
 | File | Job |
@@ -35,7 +58,11 @@ from `file://` pages.
 | `web/src/mock-solver.js` | Placeholder results only; never decodes |
 | `web/src/packs/` | Keyword packs (band top 100, classic keys, Gravity Falls); add a franchise by copying one |
 | `web/src/methods.js` | Method names and tags shown on chips, the log and results |
+| `web/src/sanitize.js` | Input cleaning and size limits for every box, saved setting and backend result |
+| `web/src/boot.js` | Applies the saved theme before the page paints |
+| `web/test/` | Tests for the input cleaning |
 | `web/CONTRACT.md` | Exactly what your backend must export |
+| `vercel.json` | Hosting config and security headers |
 
 ## Accessibility built in
 
@@ -45,3 +72,15 @@ from `file://` pages.
 - Reduce motion (also follows the device setting), screen reader progress messages
 - Full keyboard use, visible focus ring, skip link, 44 px tap targets
 - Results are built with `textContent`, never `innerHTML`, so decoded text can't inject HTML
+
+## Input safety
+
+- Nothing typed is ever run: no `eval`, no `innerHTML`, no shell. Text is only shown as text.
+- Keys keep only the letters A to Z, so a key can't carry code, a path or a command.
+- Hidden characters (zero-width, right-to-left overrides) and control characters are stripped,
+  and the scan log says when the cleaner removed or cut something.
+- Size limits stop a huge paste from freezing the laptop: 100,000 characters of coded text,
+  20,000 keywords, 64 letters per key.
+- Saved settings are rebuilt from known values on every load, so edited storage can't inject anything.
+- Results from the backend are checked before they are drawn.
+- The security policy in `vercel.json` blocks inline scripts and outside servers as a second layer.

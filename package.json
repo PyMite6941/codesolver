@@ -1,0 +1,11 @@
+{
+  "name": "codesolver",
+  "private": true,
+  "type": "module",
+  "description": "A code and lore puzzle solver: radio-style web frontend, keyword-cipher backend.",
+  "scripts": {
+    "test": "node --test \"packages/web/test/*.test.js\"",
+    "start": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=20" }
+}
