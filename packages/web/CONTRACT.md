@@ -93,3 +93,16 @@ If present, the frontend calls it when the user changes the speed setting during
 - Adding the keyword packs she ticked (band top 100, other franchises, her own pack) after her typed keys.
 - Throttling redraws (progress about 10 per second, the live log about 16), however often you call back.
 - Announcing progress and results to screen readers.
+
+## Security rules for the backend
+
+The frontend already cleans what goes in and checks what comes out (`src/sanitize.js`), but your
+backend is the other half of the wall:
+
+- Treat `ciphertext` and every key as data only. Never pass them to `eval`, `new Function`,
+  `setTimeout` with a string, a shell, or a file path.
+- If you add a Python or server part later, never build shell commands from input
+  (no `shell=True`, no `os.system`), and keep the same size limits on the server side, because
+  anyone can call a server directly and skip the frontend.
+- Keys arrive as A to Z only. If you ever accept other characters, clean them in the backend too.
+- Return plain strings and numbers in results. The frontend shows them as text, never as HTML.

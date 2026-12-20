@@ -1,7 +1,19 @@
 // Settings: load, save and apply. Everything lives in localStorage, so it stays
 // on her device and needs no server or account.
 
+import { cleanSettings } from './sanitize.js';
+import { PACKS, CUSTOM_PACK_ID } from './packs/index.js';
+import { METHODS } from './methods.js';
+
 const STORAGE_KEY = 'codesolver.settings';
+
+// Every value a saved setting is allowed to have. Anything else is thrown away on load.
+const KNOWN = {
+  themes: ['system', 'light', 'dark', 'yellow', 'red', 'contrast'],
+  modes: ['saver', 'balanced', 'max'],
+  packs: [...PACKS.map((p) => p.id), CUSTOM_PACK_ID],
+  methods: METHODS.map((m) => m.id),
+};
 
 // Start from what the device already asks for, so the app is accessible on first open.
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +42,7 @@ const DISPLAY_KEYS = ['theme', 'textScale', 'readableFont', 'wideLines', 'monoRe
 export function loadSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    return { ...DEFAULTS, ...saved };
+    return cleanSettings(saved, DEFAULTS, KNOWN);
   } catch {
     return { ...DEFAULTS }; // broken JSON or storage blocked: fall back quietly
   }

@@ -5,15 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Code Solver</title>
   <link rel="stylesheet" href="src/styles.css">
-  <!-- Apply saved settings before the page paints, so there is no flash of the wrong theme. -->
-  <script>
-    try {
-      const s = JSON.parse(localStorage.getItem('codesolver.settings') || '{}');
-      const root = document.documentElement;
-      root.dataset.theme = s.theme || 'system';
-      if (s.textScale) root.style.setProperty('--text-scale', s.textScale);
-    } catch (e) {}
-  </script>
+  <!-- Applies the saved theme before the page paints (no flash). A file, not inline code,
+       so the security policy can block every inline script. -->
+  <script src="src/boot.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the decoder</a>
@@ -37,7 +31,7 @@
       <section class="zine tilt-l" aria-labelledby="tx-title">
         <h2 id="tx-title" class="label-strip">01 / Transmission</h2>
         <label for="ciphertext" class="prompt">&gt; paste the coded signal</label>
-        <textarea id="ciphertext" class="terminal-input" rows="5" spellcheck="false" autocomplete="off"
+        <textarea id="ciphertext" class="terminal-input" rows="5" maxlength="100000" spellcheck="false" autocomplete="off"
           aria-describedby="ciphertext-help" required></textarea>
         <p id="ciphertext-help" class="help">Exactly as you found it. Spaces and punctuation are fine.</p>
       </section>
@@ -45,7 +39,7 @@
       <section class="zine tilt-r" aria-labelledby="keys-title">
         <h2 id="keys-title" class="label-strip">02 / Keywords</h2>
         <label for="keys" class="prompt">&gt; your guesses</label>
-        <textarea id="keys" class="terminal-input" rows="2" spellcheck="false" autocomplete="off"
+        <textarea id="keys" class="terminal-input" rows="2" maxlength="20000" spellcheck="false" autocomplete="off"
           aria-describedby="keys-help"></textarea>
         <p id="keys-help" class="help">Separate with commas, spaces or new lines. These are tried first.</p>
 
@@ -57,7 +51,7 @@
         <details class="custom-pack">
           <summary>Your own pack</summary>
           <label for="custom-words">Words to keep for next time</label>
-          <textarea id="custom-words" class="terminal-input" rows="3" spellcheck="false"
+          <textarea id="custom-words" class="terminal-input" rows="3" maxlength="20000" spellcheck="false"
             aria-describedby="custom-help"></textarea>
           <p id="custom-help" class="help">Saved in this browser only. Tick "Your own pack" above to use them.</p>
         </details>
