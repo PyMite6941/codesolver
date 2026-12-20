@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Solver</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <!-- Apply saved settings before the page paints, so there is no flash of the wrong theme. -->
+  <script>
+    try {
+      const s = JSON.parse(localStorage.getItem('codesolver.settings') || '{}');
+      const root = document.documentElement;
+      root.dataset.theme = s.theme || 'system';
+      if (s.textScale) root.style.setProperty('--text-scale', s.textScale);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the decoder</a>
+
+  <header class="top">
+    <!-- Ransom-note letters are decoration; screen readers hear the plain name. -->
+    <h1 class="masthead" aria-label="Code Solver">
+      <span aria-hidden="true"><b>C</b><b>O</b><b>D</b><b>E</b> <b>S</b><b>O</b><b>L</b><b>V</b><b>E</b><b>R</b></span>
+    </h1>
+    <p class="tagline">pirate radio for secret messages</p>
+    <button id="open-settings" class="icon-button" type="button" aria-haspopup="dialog">
+      <span aria-hidden="true">⚙</span> Settings
+    </button>
+  </header>
+
+  <p id="backend-banner" class="banner" role="status" hidden></p>
+
+  <main id="main" class="board">
+    <!-- LEFT: what to decode and how -->
+    <form id="decode-form" class="stack" novalidate>
+      <section class="zine tilt-l" aria-labelledby="tx-title">
+        <h2 id="tx-title" class="label-strip">01 / Transmission</h2>
+        <label for="ciphertext" class="prompt">&gt; paste the coded signal</label>
+        <textarea id="ciphertext" class="terminal-input" rows="5" spellcheck="false" autocomplete="off"
+          aria-describedby="ciphertext-help" required></textarea>
+        <p id="ciphertext-help" class="help">Exactly as you found it. Spaces and punctuation are fine.</p>
+      </section>
+
+      <section class="zine tilt-r" aria-labelledby="keys-title">
+        <h2 id="keys-title" class="label-strip">02 / Keywords</h2>
+        <label for="keys" class="prompt">&gt; your guesses</label>
+        <textarea id="keys" class="terminal-input" rows="2" spellcheck="false" autocomplete="off"
+          aria-describedby="keys-help"></textarea>
+        <p id="keys-help" class="help">Separate with commas, spaces or new lines. These are tried first.</p>
+
+        <fieldset class="chips" id="packs">
+          <legend>Keyword packs</legend>
+          <!-- filled in by app.js from src/packs -->
+        </fieldset>
+
+        <details class="custom-pack">
+          <summary>Your own pack</summary>
+          <label for="custom-words">Words to keep for next time</label>
+          <textarea id="custom-words" class="terminal-input" rows="3" spellcheck="false"
+            aria-describedby="custom-help"></textarea>
+          <p id="custom-help" class="help">Saved in this browser only. Tick "Your own pack" above to use them.</p>
+        </details>
+
+        <p id="key-count" class="counter" aria-live="polite"></p>
+      </section>
+
+      <section class="zine tilt-l" aria-labelledby="methods-title">
+        <h2 id="methods-title" class="label-strip">03 / Methods</h2>
+        <fieldset class="chips" id="methods">
+          <legend class="visually-hidden">Encryption methods to try</legend>
+          <!-- filled in by app.js from src/methods.js -->
+        </fieldset>
+
+        <fieldset class="speed">
+          <legend>Power</legend>
+          <label class="choice"><input type="radio" name="mode" value="saver"> Saver <span class="help">one worker, easy on battery</span></label>
+          <label class="choice"><input type="radio" name="mode" value="balanced"> Balanced <span class="help">about half the cores</span></label>
+          <label class="choice"><input type="radio" name="mode" value="max"> Max <span class="help">every core but one</span></label>
+        </fieldset>
+
+        <div class="actions">
+          <button id="run" class="primary" type="submit">Start scanning</button>
+          <button id="stop" type="button" disabled>Stop</button>
+        </div>
+      </section>
+    </form>
+
+    <!-- RIGHT: the radio -->
+    <div class="stack">
+      <section class="zine radio" aria-labelledby="tuner-title">
+        <h2 id="tuner-title" class="label-strip">04 / Tuner</h2>
+
+        <div class="band" aria-hidden="true">
+          <div class="ticks"></div>
+          <div id="needle" class="needle"></div>
+        </div>
+        <p id="progress-text" class="counter"></p>
+
+        <p class="now-tuning" aria-hidden="true">
+          <span class="on-air" id="on-air">OFF AIR</span>
+          <span id="now-method" class="tag">---</span>
+          <span id="now-key" class="now-key">waiting for a signal</span>
+        </p>
+
+        <div class="signal" aria-hidden="true">
+          <p id="signal-text" class="signal-text">· · · static · · ·</p>
+          <p id="signal-meta" class="signal-meta"></p>
+        </div>
+        <!-- What screen readers get instead of the noisy display. -->
+        <p id="signal-clean" class="visually-hidden"></p>
+
+        <label for="dial" class="dial-label">Tune through the best guesses</label>
+        <input type="range" id="dial" class="dial" min="0" max="0" step="1" value="0" disabled>
+
+        <div class="channels-wrap">
+          <p class="mini-label" id="channels-label">Channels (workers)</p>
+          <ul id="channels" class="channels" aria-labelledby="channels-label"></ul>
+        </div>
+
+        <p id="sr-status" class="visually-hidden" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="zine tilt-r" aria-labelledby="log-title">
+        <h2 id="log-title" class="label-strip">05 / Scan log</h2>
+        <!-- Too fast to read aloud, so it is off for screen readers; the status line above covers it. -->
+        <ol id="log" class="log" role="log" aria-live="off"></ol>
+      </section>
+
+      <section class="zine tilt-l" aria-labelledby="results-title">
+        <h2 id="results-title" class="label-strip">06 / Best guesses</h2>
+        <p id="results-empty" class="help">Results show here, best first.</p>
+        <ol id="results" class="results"></ol>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" class="settings-form">
+      <h2 id="settings-title">Settings</h2>
+
+      <fieldset>
+        <legend>Theme</legend>
+        <label class="choice"><input type="radio" name="theme" value="system"> Match my device</label>
+        <label class="choice"><input type="radio" name="theme" value="light"> Paper (light)</label>
+        <label class="choice"><input type="radio" name="theme" value="dark"> Night shift (dark)</label>
+        <label class="choice"><input type="radio" name="theme" value="yellow"> Yellow tape</label>
+        <label class="choice"><input type="radio" name="theme" value="red"> Red tape</label>
+        <label class="choice"><input type="radio" name="theme" value="contrast"> High contrast</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Reading</legend>
+        <label for="text-scale">Text size <output id="text-scale-out" for="text-scale"></output></label>
+        <input type="range" id="text-scale" min="1" max="2" step="0.125">
+        <label class="check"><input type="checkbox" id="readable-font"> Easier-to-read font and spacing</label>
+        <label class="check"><input type="checkbox" id="wide-lines"> Extra space between lines</label>
+        <label class="check"><input type="checkbox" id="mono-results"> Show results in a fixed-width font</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Motion and sound</legend>
+        <label class="check"><input type="checkbox" id="retro-effects"> Retro effects (scanlines, static on the signal)</label>
+        <label class="check"><input type="checkbox" id="reduce-motion"> Reduce motion (turns off all animation)</label>
+        <label class="check"><input type="checkbox" id="announce"> Read progress out to screen readers</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Battery</legend>
+        <label class="check"><input type="checkbox" id="pause-hidden"> Pause when I switch tabs</label>
+        <p id="device-info" class="help"></p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="reset-settings">Reset look to defaults</button>
+        <button value="close" class="primary">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+// Settings: load, save and apply. Everything lives in localStorage, so it stays
+// on her device and needs no server or account.
+
+const STORAGE_KEY = 'codesolver.settings';
+
+// Start from what the device already asks for, so the app is accessible on first open.
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const DEFAULTS = Object.freeze({
+  theme: 'system',      // system | light | dark | yellow | red | contrast
+  textScale: 1,         // 1 = 100%, 2 = 200%
+  readableFont: false,
+  wideLines: false,
+  monoResults: true,
+  reduceMotion: prefersReducedMotion,
+  announce: true,       // screen reader progress messages
+  pauseHidden: true,    // pause the solver when the tab is hidden
+  retroEffects: !prefersReducedMotion, // scanlines and the noisy "tuning in" text
+  mode: 'balanced',     // saver | balanced | max
+  packs: ['twenty-one-pilots'], // keyword packs ticked
+  methods: ['vigenere'],        // methods ticked
+  customWords: [],              // her own pack
+});
+
+// "Reset to defaults" only resets how the page looks and behaves,
+// never her own words or which packs she picked.
+const DISPLAY_KEYS = ['theme', 'textScale', 'readableFont', 'wideLines', 'monoResults',
+  'reduceMotion', 'announce', 'pauseHidden', 'retroEffects'];
+
+export function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return { ...DEFAULTS, ...saved };
+  } catch {
+    return { ...DEFAULTS }; // broken JSON or storage blocked: fall back quietly
+  }
+}
+
+export function saveSettings(settings) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Private browsing can block storage. The settings still work until the tab closes.
+  }
+}
+
+// Turn the settings object into classes and variables on <html>.
+// styles.css does the rest, so this function never touches colors directly.
+export function applySettings(s) {
+  const root = document.documentElement;
+  root.dataset.theme = s.theme;
+  root.style.setProperty('--text-scale', String(s.textScale));
+  root.classList.toggle('readable-font', s.readableFont);
+  root.classList.toggle('wide-lines', s.wideLines);
+  root.classList.toggle('mono-results', s.monoResults);
+  root.classList.toggle('reduce-motion', s.reduceMotion);
+  root.classList.toggle('retro', s.retroEffects && !s.reduceMotion);
+}
+
+// Wire the Settings dialog to a settings object. onChange runs after every change.
+export function bindSettingsDialog(dialog, settings, onChange) {
+  const $ = (sel) => dialog.querySelector(sel);
+  const checks = {
+    readableFont: $('#readable-font'),
+    wideLines: $('#wide-lines'),
+    monoResults: $('#mono-results'),
+    reduceMotion: $('#reduce-motion'),
+    announce: $('#announce'),
+    pauseHidden: $('#pause-hidden'),
+    retroEffects: $('#retro-effects'),
+  };
+  const scale = $('#text-scale');
+  const scaleOut = $('#text-scale-out');
+
+  function fill() {
+    dialog.querySelectorAll('input[name="theme"]').forEach((r) => { r.checked = r.value === settings.theme; });
+    for (const [key, box] of Object.entries(checks)) box.checked = settings[key];
+    scale.value = settings.textScale;
+    scaleOut.textContent = `${Math.round(settings.textScale * 100)}%`;
+  }
+
+  function update(patch) {
+    Object.assign(settings, patch);
+    applySettings(settings);
+    saveSettings(settings);
+    fill();
+    onChange?.(settings);
+  }
+
+  dialog.querySelectorAll('input[name="theme"]').forEach((r) =>
+    r.addEventListener('change', () => update({ theme: r.value })));
+  for (const [key, box] of Object.entries(checks)) {
+    box.addEventListener('change', () => update({ [key]: box.checked }));
+  }
+  scale.addEventListener('input', () => update({ textScale: Number(scale.value) }));
+  $('#reset-settings').addEventListener('click', () =>
+    update(Object.fromEntries(DISPLAY_KEYS.map((k) => [k, DEFAULTS[k]]))));
+
+  fill();
+  return { fill, update };
+}
