@@ -3,34 +3,21 @@
 
 import { PACKS } from './packs/index.js';
 
-// Letters a Vigenère key can use. Accented letters are folded to plain A to Z first,
-// so "Voldsøy" becomes VOLDSOY instead of losing a letter.
-const SPECIAL = { 'Ø': 'O', 'Æ': 'AE', 'Œ': 'OE', 'ß': 'SS', 'Ł': 'L', 'Đ': 'D' };
-
-export function cleanKey(raw) {
-  return raw
-    .toUpperCase()
-    .replace(/[ØÆŒßŁĐ]/g, (ch) => SPECIAL[ch])
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // é -> e
-    .replace(/[^A-Z]/g, '');
-}
-
-// "lemon, Dema\nclancy  dema" -> ['LEMON', 'DEMA', 'CLANCY']
-export function parseKeys(text) {
-  const seen = new Set();
-  for (const part of text.split(/[\s,;]+/)) {
-    const key = cleanKey(part);
-    if (key) seen.add(key);
-  }
-  return [...seen];
-}
+// Key cleaning lives in sanitize.js; re-exported here so older imports keep working.
+import { cleanKey, cleanKeyList, LIMITS } from './sanitize.js';
+export { cleanKey };
+export const parseKeys = (text) => cleanKeyList(text);
 
 // Typed keys always come first, so her own guesses are tried before any pack.
 // packIds: ids of the ticked packs. customWords: her own saved pack (array of strings).
 export function buildKeyList(typedText, packIds = [], customWords = []) {
   const keys = parseKeys(typedText);
   const have = new Set(keys);
-  const add = (word) => { const k = cleanKey(word); if (k && !have.has(k)) { have.add(k); keys.push(k); } };
+  const add = (word) => {
+    if (keys.length >= LIMITS.keyCount) return; // hard cap, so a huge list can't freeze the laptop
+    const k = cleanKey(word);
+    if (k && !have.has(k)) { have.add(k); keys.push(k); }
+  };
   for (const id of packIds) {
     if (id === 'custom') customWords.forEach(add);
     else PACKS.find((p) => p.id === id)?.words.forEach(add);
