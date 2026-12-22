@@ -12,7 +12,7 @@ As long as it has the shape below, the frontend works with it.
 import { createSolver, getCapabilities } from '../../core/src/index.js';
 ```
 
-If that file does not exist yet, the app falls back to `mock-solver.js` (fake results, so you
+That file is `packages/core/src/index.js`. If it is missing or fails to load, the app falls back to `mock-solver.js` (fake results, so you
 can click around the UI). The banner at the top tells you which one is running.
 
 ## What you export
@@ -25,7 +25,10 @@ can click around the UI). The banner at the top tells you which one is running.
   `vigenere`, `beaufort`, `autokey`, `keyed-alphabet`, `playfair`, `columnar`. Any it knows but you
   don't list show as "not built yet". Start with just `['vigenere']`.
 
-### `createSolver({ mode }) → Solver`
+### `createSolver({ mode, processing }) → Solver`
+
+`processing` comes from Settings: `'parallel'` (several workers, `mode` sets how many) or
+`'sequential'` (one worker, one try after another, whatever `mode` says).
 
 `mode` is one of:
 
@@ -36,6 +39,10 @@ can click around the UI). The banner at the top tells you which one is running.
 | `'max'` | As fast as possible, but leave one core free so the page stays smooth |
 
 How many workers each mode really uses is **your decision**. The frontend only passes the word.
+
+### Optional: `workerCount({ mode, processing }) → number`
+
+How many workers those settings give on this device. The page shows it under Power.
 
 ### `solver.run(job) → Promise<Result[]>`
 
@@ -86,6 +93,10 @@ ways to save battery.
 ### Optional: `solver.setMode(mode)`
 
 If present, the frontend calls it when the user changes the speed setting during a run.
+
+### Optional: `solver.setProcessing(processing)`
+
+The same, for the parallel or sequential setting.
 
 ## What the frontend already handles (so you don't have to)
 

@@ -55,10 +55,12 @@ export class Runner {
 
   async run(ciphertext, keys, methods) {
     this.stop();
-    const solver = this.createSolver({ mode: this.settings.mode });
+    const solver = this.createSolver({ mode: this.settings.mode, processing: this.settings.processing });
     this.solver = solver;
+    this.paused = false; // a run that ended while hidden must not leave the next one marked paused
     this.best = [];
-    this.view.onStart?.(keys.length * methods.length);
+    const total = keys.length * methods.length;
+    this.view.onStart?.(total);
 
     // Late callbacks from a stopped or replaced run are ignored, so they can't overwrite the screen.
     const live = () => this.solver === solver;
@@ -76,6 +78,7 @@ export class Runner {
         onWorkers: workers,
       });
       if (this.solver !== solver) return; // a newer run replaced this one
+      this.view.onProgress?.(total, total);
       this.best = results;
       this.view.onDone?.(results);
     } catch (err) {
@@ -98,6 +101,11 @@ export class Runner {
   setMode(mode) {
     this.settings.mode = mode;
     this.solver?.setMode?.(mode);
+  }
+
+  setProcessing(processing) {
+    this.settings.processing = processing;
+    this.solver?.setProcessing?.(processing);
   }
 
   #onVisibility() {

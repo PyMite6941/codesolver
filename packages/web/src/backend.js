@@ -5,7 +5,7 @@ export async function loadBackend() {
   try {
     const real = await import('../../core/src/index.js');
     if (typeof real.createSolver === 'function') {
-      return { kind: 'real', createSolver: real.createSolver, getCapabilities: real.getCapabilities ?? defaultCaps };
+      return { kind: 'real', createSolver: real.createSolver, getCapabilities: real.getCapabilities ?? defaultCaps, workerCount: real.workerCount };
     }
     console.warn('core/src/index.js has no createSolver export yet; using the mock.');
   } catch (err) {

@@ -1,26 +1,38 @@
-# codesolver: frontend
+# codesolver
 
-Who builds what:
+Two halves:
 
-- **Frontend (`packages/web`)**: written for you. A terminal-zine radio: keyword packs, method chips,
+- **Frontend (`packages/web`)**: a terminal-zine radio: keyword packs, method chips,
   a tuner that tunes noise into text, live channel meters per worker, a scan log of every method and
-  key tried, settings for themes and accessibility, and a mock backend so it runs today.
-- **Backend (`packages/core`)**: yours. Build `packages/core/src/index.js` to match
-  `packages/web/CONTRACT.md`, and the frontend switches from the mock to your code by itself.
+  key tried, settings for themes and accessibility, and a mock backend used only if the real one can't load.
+- **Backend (`packages/core`)**: decodes in the browser with Web Workers; nothing is sent to a server.
+  Six methods (Vigenère, Beaufort, Autokey, keyword alphabet, Playfair, columnar), ranked by how
+  much each result reads like English. The two halves meet in `packages/web/CONTRACT.md`.
+
+## Parallel or sequential
+
+Settings, Processing picks how a scan runs. Both give the same results.
+
+- **Parallel** (default): several workers share the tries. Power sets how many: Saver 1, Balanced
+  half the cores, Max all but one.
+- **Sequential**: one worker, one try after another in order. Power has no effect.
+
+Either one can be changed during a scan. The rule lives in `packages/core/src/plan.js`.
 
 ## Run it
 
-The page uses plain ES modules, so no build step is needed yet. Serve the **repo root**
-(so the frontend can reach `packages/core`) and open the web folder:
+Needs Node.js 22 or newer. Nothing to install or build.
 
 ```
-python3 -m http.server 8000
+npm start
 ```
 
-Then open http://localhost:8000/packages/web/
+Then open http://localhost:8000/
 
-Opening `index.html` straight from disk won't work, because browsers block module imports
-from `file://` pages.
+## Learn more
+
+- [Docs](docs/README.md): using the app, how it works, how to extend it
+- [Practice puzzles](tests/README.md): twelve coded texts, photos and videos to solve
 
 ## Deploy on Vercel
 
@@ -32,13 +44,13 @@ The site is plain static files, so there is no build step.
 
 `vercel.json` adds security headers to every page, including a Content Security Policy that only
 allows this site's own scripts and styles (no inline code, no outside servers). It already allows
-WebAssembly (`'wasm-unsafe-eval'`) and workers, so your C engine and worker pool will run without
-changes. The site is also cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin` plus
+WebAssembly (`'wasm-unsafe-eval'`) and workers, so the text reader and worker pool run. The site is also cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin` plus
 `Cross-Origin-Embedder-Policy: require-corp`), which turns on `SharedArrayBuffer`, so a C engine
 built with Emscripten threads (`-pthread`) works too. Check it in the browser console with
-`crossOriginIsolated`, which should print `true`. If you ever load something from another site (a font, an API), add that site to the policy.
+`crossOriginIsolated`, which should print `true`. If you ever load something from another site (a font,
+an API), add that site to the policy.
 
-Until `packages/core/src/index.js` exists, the deployed page runs in demo mode with a banner.
+If `packages/core` can't load, the page runs in demo mode with a banner.
 
 ## Run tests
 
@@ -52,6 +64,14 @@ Uses Node's built-in test runner; nothing to install.
 
 | File | Job |
 | --- | --- |
+| `core/src/index.js` | What the web app imports: `createSolver`, `getCapabilities`, `workerCount` |
+| `core/src/ciphers.js` | The six decoders, and text to letters and back |
+| `core/src/score.js` | English score from 0 to 1 |
+| `core/src/trigrams.js` | Generated letter statistics; rebuild with `core/tools/build-trigrams.mjs` |
+| `core/src/plan.js` | Settings to number of workers |
+| `core/src/solver.js` | Shares work out, merges results, stop, pause, live setting changes |
+| `core/src/chunk.js`, `worker.js` | What each worker runs |
+| `core/test/` | Tests for the decoders and the solver |
 | `web/index.html` | Page layout, settings dialog |
 | `web/src/styles.css` | Every color and size as a variable; six themes |
 | `web/src/settings.js` | Load, save and apply settings (localStorage) |
@@ -59,12 +79,16 @@ Uses Node's built-in test runner; nothing to install.
 | `web/src/app.js` | Draws progress and results; the file a new look changes most |
 | `web/src/backend.js` | Finds your backend, falls back to the mock |
 | `web/src/mock-solver.js` | Placeholder results only; never decodes |
+| `web/src/media-input.js` | The Text, Photo, Video switch |
+| `web/src/media/` | Reads the code out of a photo or video, on the device |
+| `web/vendor/tesseract/` | Text recognition engine (Apache-2.0), copied by `npm run copy-ocr` |
 | `web/src/packs/` | Keyword packs (band top 100, classic keys, Gravity Falls); add a franchise by copying one |
 | `web/src/methods.js` | Method names and tags shown on chips, the log and results |
 | `web/src/sanitize.js` | Input cleaning and size limits for every box, saved setting and backend result |
 | `web/src/boot.js` | Applies the saved theme before the page paints |
-| `web/test/` | Tests for the input cleaning |
+| `web/test/` | Tests for input cleaning, the run controller and media reading |
 | `web/CONTRACT.md` | Exactly what your backend must export |
+| `scripts/serve.mjs` | Local server with the same security headers as Vercel |
 | `vercel.json` | Hosting config and security headers |
 
 ## Accessibility built in

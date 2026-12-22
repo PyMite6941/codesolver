@@ -1,0 +1,110 @@
+[
+  {
+    "file": "text/01-first-contact.txt",
+    "level": "easy",
+    "kind": "text",
+    "method": "vigenere",
+    "key": "CLANCY",
+    "code": "Kq ybw acy rrcb vsif, vfg caqkm kd wbtikyg. Jgjezmr vm vse akeje sukdv.",
+    "message": "If you can read this, the radio is working. Welcome to the night shift."
+  },
+  {
+    "file": "text/02-upside-down.txt",
+    "level": "easy",
+    "kind": "text",
+    "method": "beaufort",
+    "key": "MABEL",
+    "code": "Ttx slx sj kyjwk lei huwuj vqqxvzneuj. Zkwyg a wtlutqwffh bri jm oqs twqt lzcnrh.",
+    "message": "The map is under the third floorboard. Bring a flashlight and do not tell anyone."
+  },
+  {
+    "file": "text/03-old-alphabet.txt",
+    "level": "easy",
+    "kind": "text",
+    "method": "keyed-alphabet",
+    "key": "KRYPTOS",
+    "code": "Tutlx etnntl akm k gtv gkft nhpkx, rqn nat mikytm mnbee sbut nat skft kvkx.",
+    "message": "Every letter has a new name today, but the spaces still give the game away."
+  },
+  {
+    "file": "text/04-snowball.txt",
+    "level": "medium",
+    "kind": "text",
+    "method": "autokey",
+    "key": "TRENCH",
+    "code": "Myi zgzlhkq fwuosit mvg aaf sxq, gk bxi ujcbt pakhrx cybgw vmyzllldrx yyame ot.",
+    "message": "The message becomes its own key, so one wrong letter ruins everything after it."
+  },
+  {
+    "file": "text/05-square-dance.txt",
+    "level": "medium",
+    "kind": "text",
+    "method": "playfair",
+    "key": "PALIMPSEST",
+    "code": "EXREX BAWBG TATBB TNBPL UBFIU QNOGS FBTNO MOBNO BLIPQ URPQD EUACT V",
+    "message": "Two by two the letters march around the square until morning comes"
+  },
+  {
+    "file": "text/06-column-inches.txt",
+    "level": "medium",
+    "kind": "text",
+    "method": "columnar",
+    "key": "TORCHBEARER",
+    "code": "WHTIT ENELL YTCHA RTNIL GDELS HESRE SNRIC YILNA OPVSF NGTLE SOGPA ETTAW RERED ONEEI LIN",
+    "message": "Nothing was replaced here. Every letter is still itself, only standing in the wrong place."
+  },
+  {
+    "file": "text/07-your-own-guess.txt",
+    "level": "hard",
+    "kind": "text",
+    "method": "vigenere",
+    "key": "LANTERN",
+    "code": "Yo xxcnbcd ctgb uls gamj jzrq. Rsl uld gh pfbv ag mlv pwur tru tfefl mk lzuelics.",
+    "message": "No keyword pack has this word. You had to look at the clue and guess it yourself."
+  },
+  {
+    "file": "photos/08-poster.png",
+    "level": "easy",
+    "kind": "photo",
+    "method": "vigenere",
+    "key": "BANDITO",
+    "code": "NERW IM HIE BOL LHBTVRV PVFN GKM VZPCX VBKWLEF QQGS",
+    "message": "MEET AT THE OLD STATION WHEN THE CLOCK STRIKES NINE"
+  },
+  {
+    "file": "photos/09-chalkboard.png",
+    "level": "medium",
+    "kind": "photo",
+    "method": "keyed-alphabet",
+    "key": "GIDEON",
+    "code": "TBO TOGDBOR JONT TBCS ML TBO IMGRE GLE WGJHOE GWGY SKCJCLA",
+    "message": "THE TEACHER LEFT THIS ON THE BOARD AND WALKED AWAY SMILING"
+  },
+  {
+    "file": "photos/10-crooked-note.png",
+    "level": "hard",
+    "kind": "photo",
+    "method": "beaufort",
+    "key": "SHADOW",
+    "code": "ATOZAJO OMPE DLZI OGUZNJZ GJ S AGMXY RNH VV EZZPS SIBXI",
+    "message": "SOMEONE TOOK THIS PICTURE IN A HURRY BUT IT STILL WORKS"
+  },
+  {
+    "file": "videos/11-typewriter.mp4",
+    "level": "medium",
+    "kind": "video",
+    "method": "vigenere",
+    "key": "VESSEL",
+    "code": "RELUL FIXAD XSZ ZWJC PIH GJ CZP AADP XDWK ZEWA SX AX",
+    "message": "WATCH UNTIL THE VERY END OR YOU WILL MISS HALF OF IT"
+  },
+  {
+    "file": "videos/12-three-cards.mp4",
+    "level": "hard",
+    "kind": "video",
+    "method": "autokey",
+    "key": "AXOLOTL",
+    "code": "TEFPS VLKKJ QEME FQW XOXK ARWDOTK ES CWEV XZSW EPA BU SDDPC",
+    "message": "THREE CARDS MAKE ONE LONG MESSAGE SO KEEP THEM ALL IN ORDER"
+  }
+]

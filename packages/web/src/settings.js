@@ -11,6 +11,8 @@ const STORAGE_KEY = 'codesolver.settings';
 const KNOWN = {
   themes: ['system', 'light', 'dark', 'yellow', 'red', 'contrast'],
   modes: ['saver', 'balanced', 'max'],
+  processing: ['parallel', 'sequential'],
+  inputs: ['text', 'photo', 'video'],
   packs: [...PACKS.map((p) => p.id), CUSTOM_PACK_ID],
   methods: METHODS.map((m) => m.id),
 };
@@ -19,6 +21,7 @@ const KNOWN = {
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const DEFAULTS = Object.freeze({
+  input: 'text',        // text | photo | video: where the coded message comes from
   theme: 'system',      // system | light | dark | yellow | red | contrast
   textScale: 1,         // 1 = 100%, 2 = 200%
   readableFont: false,
@@ -28,6 +31,7 @@ export const DEFAULTS = Object.freeze({
   announce: true,       // screen reader progress messages
   pauseHidden: true,    // pause the solver when the tab is hidden
   retroEffects: !prefersReducedMotion, // scanlines and the noisy "tuning in" text
+  processing: 'parallel', // parallel (many workers) | sequential (one try at a time)
   mode: 'balanced',     // saver | balanced | max
   packs: ['twenty-one-pilots'], // keyword packs ticked
   methods: ['vigenere'],        // methods ticked
@@ -86,6 +90,7 @@ export function bindSettingsDialog(dialog, settings, onChange) {
 
   function fill() {
     dialog.querySelectorAll('input[name="theme"]').forEach((r) => { r.checked = r.value === settings.theme; });
+    dialog.querySelectorAll('input[name="processing"]').forEach((r) => { r.checked = r.value === settings.processing; });
     for (const [key, box] of Object.entries(checks)) box.checked = settings[key];
     scale.value = settings.textScale;
     scaleOut.textContent = `${Math.round(settings.textScale * 100)}%`;
@@ -101,6 +106,8 @@ export function bindSettingsDialog(dialog, settings, onChange) {
 
   dialog.querySelectorAll('input[name="theme"]').forEach((r) =>
     r.addEventListener('change', () => update({ theme: r.value })));
+  dialog.querySelectorAll('input[name="processing"]').forEach((r) =>
+    r.addEventListener('change', () => update({ processing: r.value })));
   for (const [key, box] of Object.entries(checks)) {
     box.addEventListener('change', () => update({ [key]: box.checked }));
   }

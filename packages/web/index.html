@@ -29,7 +29,24 @@
     <form id="decode-form" class="stack" novalidate>
       <section class="zine tilt-l" aria-labelledby="tx-title">
         <h2 id="tx-title" class="label-strip">01 / Transmission</h2>
-        <label for="ciphertext" class="prompt">&gt; paste the coded signal</label>
+        <fieldset class="chips" id="input-kind">
+          <legend>Where is the code?</legend>
+          <label class="chip"><input type="radio" name="input" value="text" checked><span>Text</span></label>
+          <label class="chip"><input type="radio" name="input" value="photo"><span>Photo</span></label>
+          <label class="chip"><input type="radio" name="input" value="video"><span>Video</span></label>
+        </fieldset>
+
+        <div id="media" hidden>
+          <label for="media-file" class="prompt" id="media-label">&gt; choose a photo</label>
+          <input type="file" id="media-file" aria-describedby="media-help media-status">
+          <p id="media-help" class="help">Read on this device; it is never uploaded.</p>
+          <img id="photo-preview" class="preview" alt="The photo you chose" hidden>
+          <video id="video-preview" class="preview" controls muted playsinline hidden></video>
+          <p id="media-status" class="counter" role="status"></p>
+          <button id="media-cancel" type="button" hidden>Cancel reading</button>
+        </div>
+
+        <label for="ciphertext" class="prompt" id="ciphertext-label">&gt; paste the coded signal</label>
         <textarea id="ciphertext" class="terminal-input" rows="5" maxlength="100000" spellcheck="false" autocomplete="off"
           aria-describedby="ciphertext-help" required></textarea>
         <p id="ciphertext-help" class="help">Exactly as you found it. Spaces and punctuation are fine.</p>
@@ -70,10 +87,12 @@
           <label class="choice"><input type="radio" name="mode" value="saver"> Saver <span class="help">one worker, easy on battery</span></label>
           <label class="choice"><input type="radio" name="mode" value="balanced"> Balanced <span class="help">about half the cores</span></label>
           <label class="choice"><input type="radio" name="mode" value="max"> Max <span class="help">every core but one</span></label>
+          <p id="worker-plan" class="help" aria-live="polite"></p>
         </fieldset>
 
         <div class="actions">
-          <button id="run" class="primary" type="submit">Start scanning</button>
+          <!-- app.js switches this on once it is ready; before that a click would just reload the page. -->
+          <button id="run" class="primary" type="submit" disabled>Start scanning</button>
           <button id="stop" type="button" disabled>Stop</button>
         </div>
       </section>
@@ -156,6 +175,12 @@
         <label class="check"><input type="checkbox" id="retro-effects"> Retro effects (scanlines, static on the signal)</label>
         <label class="check"><input type="checkbox" id="reduce-motion"> Reduce motion (turns off all animation)</label>
         <label class="check"><input type="checkbox" id="announce"> Read progress out to screen readers</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Processing</legend>
+        <label class="choice"><input type="radio" name="processing" value="parallel"> Parallel <span class="help">several workers at once; Power sets how many</span></label>
+        <label class="choice"><input type="radio" name="processing" value="sequential"> Sequential <span class="help">one try at a time, in order</span></label>
       </fieldset>
 
       <fieldset>

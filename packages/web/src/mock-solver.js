@@ -13,10 +13,11 @@ export function getCapabilities() {
   };
 }
 
-export function createSolver({ mode }) {
-  let stopped = false, paused = false, currentMode = mode;
+export function createSolver({ mode, processing }) {
+  let stopped = false, paused = false, currentMode = mode, currentProcessing = processing;
   const delay = () => ({ saver: 30, balanced: 12, max: 4 }[currentMode] ?? 12);
   const workerCount = () => {
+    if (currentProcessing === 'sequential') return 1;
     const cores = navigator.hardwareConcurrency || 1;
     return { saver: 1, balanced: Math.max(1, Math.floor(cores / 2)), max: Math.max(1, cores - 1) }[currentMode] ?? 1;
   };
@@ -53,6 +54,7 @@ export function createSolver({ mode }) {
     pause() { paused = true; },
     resume() { paused = false; },
     setMode(m) { currentMode = m; },
+    setProcessing(p) { currentProcessing = p; },
   };
 }
 

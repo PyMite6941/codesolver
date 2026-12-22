@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.mp4 binary
+*.gz binary
+packages/web/vendor/** -text linguist-vendored

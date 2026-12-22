@@ -37,17 +37,20 @@ test('key lists drop duplicates and stop at the cap', () => {
 });
 
 test('tampered settings are rebuilt from known values only', () => {
-  const defaults = { theme: 'system', mode: 'balanced', textScale: 1, readableFont: false, wideLines: false,
+  const defaults = { theme: 'system', mode: 'balanced', processing: 'parallel', input: 'text', textScale: 1, readableFont: false, wideLines: false,
     monoResults: true, reduceMotion: false, announce: true, pauseHidden: true, retroEffects: true,
     packs: ['twenty-one-pilots'], methods: ['vigenere'], customWords: [] };
-  const known = { themes: ['system', 'dark'], modes: ['saver', 'balanced', 'max'],
+  const known = { themes: ['system', 'dark'], modes: ['saver', 'balanced', 'max'], processing: ['parallel', 'sequential'], inputs: ['text', 'photo', 'video'],
     packs: ['twenty-one-pilots', 'custom'], methods: ['vigenere', 'beaufort'] };
-  const evil = { theme: '"><img src=x onerror=alert(1)>', mode: 'turbo', textScale: 99, announce: 'yes',
+  const evil = { theme: '"><img src=x onerror=alert(1)>', mode: 'turbo', processing: 'quantum', input: 'hologram', textScale: 99, announce: 'yes',
     packs: ['twenty-one-pilots', '../../etc/passwd'], methods: 'vigenere', customWords: ['ok', 42, '<b>hi</b>'],
     __proto__: { polluted: true } };
   const out = cleanSettings(evil, defaults, known);
   assert.equal(out.theme, 'system');
   assert.equal(out.mode, 'balanced');
+  assert.equal(out.processing, 'parallel');
+  assert.equal(out.input, 'text');
+  assert.equal(cleanSettings({ processing: 'sequential' }, defaults, known).processing, 'sequential');
   assert.equal(out.textScale, 2);
   assert.equal(out.announce, true);
   assert.deepEqual(out.packs, ['twenty-one-pilots']);

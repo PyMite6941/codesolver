@@ -3,6 +3,7 @@
 
 import { loadSettings, applySettings, bindSettingsDialog, saveSettings } from './settings.js';
 import { buildKeyList, Runner } from './controller.js';
+import { bindMediaInput } from './media-input.js';
 import { loadBackend } from './backend.js';
 import { PACKS, CUSTOM_PACK_ID } from './packs/index.js';
 import { METHODS, methodById } from './methods.js';
@@ -22,12 +23,21 @@ const els = {
   dial: $('#dial'), channels: $('#channels'), log: $('#log'), sr: $('#sr-status'),
   results: $('#results'), empty: $('#results-empty'), banner: $('#backend-banner'),
   dialog: $('#settings'), openSettings: $('#open-settings'), deviceInfo: $('#device-info'),
+  plan: $('#worker-plan'),
 };
 
 // ---------- settings ----------
 const settings = loadSettings();
 applySettings(settings);
-bindSettingsDialog(els.dialog, settings, () => drawSignal());
+let lastProcessing = settings.processing;
+bindSettingsDialog(els.dialog, settings, () => {
+  drawSignal();
+  if (settings.processing !== lastProcessing) {
+    lastProcessing = settings.processing;
+    runner.setProcessing(settings.processing);
+    drawPlan();
+  }
+});
 els.openSettings.addEventListener('click', () => els.dialog.showModal());
 const motionOn = () => settings.retroEffects && !settings.reduceMotion &&
   !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +107,7 @@ function updateCount() {
 els.form.addEventListener('change', (e) => {
   if (e.target.name === 'pack') { settings.packs = checkedValues('pack'); saveSettings(settings); }
   if (e.target.name === 'method') { settings.methods = checkedValues('method'); saveSettings(settings); }
-  if (e.target.name === 'mode') { runner.setMode(e.target.value); saveSettings(settings); }
+  if (e.target.name === 'mode') { runner.setMode(e.target.value); saveSettings(settings); drawPlan(); }
   updateCount();
 });
 els.keys.addEventListener('input', updateCount);
@@ -157,13 +167,23 @@ const runner = new Runner(backend.createSolver, settings, {
   },
 });
 
+// ---------- photo and video input ----------
+const media = bindMediaInput({
+  settings,
+  save: () => saveSettings(settings),
+  workers: () => backend.workerCount?.(settings) ?? 1,
+  onBusy: () => { els.run.disabled = runner.running || media.busy; },
+  say,
+});
+
 els.form.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (media.busy) return;
   const cleaned = cleanCiphertext(els.cipher.value);
   const ciphertext = cleaned.text.trim();
   const keys = currentKeys();
   const methods = checkedValues('method').filter((id) => supported.has(id));
-  if (!ciphertext) return complain('Paste some coded text first.', els.cipher);
+  if (!ciphertext) return complain(settings.input === 'text' ? 'Paste some coded text first.' : `Choose a ${settings.input} first, or type the code.`, els.cipher);
   if (!keys.length) return complain('Type a keyword or tick a keyword pack.', els.keys);
   if (!methods.length) return complain('Tick at least one method.', els.methods.querySelector('input:not(:disabled)'));
   runner.run(ciphertext, keys, methods);
@@ -179,8 +199,20 @@ els.stop.addEventListener('click', () => runner.stop());
 function complain(msg, focusEl) { els.progressText.textContent = msg; say(msg); focusEl?.focus(); }
 
 // ---------- drawing ----------
+// Says what the Processing and Power settings add up to on this device.
+function drawPlan() {
+  if (settings.processing === 'sequential') {
+    els.plan.textContent = 'Sequential: one try at a time, so Power has no effect. Change this in Settings.';
+    return;
+  }
+  const n = backend.workerCount?.(settings);
+  els.plan.textContent = !n ? 'Parallel processing is on.'
+    : n === 1 ? 'Parallel is on, but this Power level uses one worker.'
+    : `Parallel: up to ${n} workers at once.`;
+}
+
 function setLive(live) {
-  els.run.disabled = live;
+  els.run.disabled = live || media.busy;
   els.stop.disabled = !live;
   els.form.setAttribute('aria-busy', String(live));
   els.onAir.textContent = live ? 'ON AIR' : 'OFF AIR';
@@ -300,4 +332,6 @@ function stopStatic() { clearInterval(staticTimer); staticTimer = null; }
 
 const clamp01 = (n) => Math.max(0, Math.min(1, Number(n) || 0));
 updateCount();
+drawPlan();
 drawSignal();
+els.run.disabled = false;

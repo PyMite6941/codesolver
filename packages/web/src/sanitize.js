@@ -82,6 +82,8 @@ export function cleanSettings(saved, defaults, known) {
 
   out.theme = oneOf(s.theme, known.themes, defaults.theme);
   out.mode = oneOf(s.mode, known.modes, defaults.mode);
+  out.input = oneOf(s.input, known.inputs, defaults.input);
+  out.processing = oneOf(s.processing, known.processing, defaults.processing);
   const scale = Number(s.textScale);
   out.textScale = Number.isFinite(scale) ? Math.min(2, Math.max(1, scale)) : defaults.textScale;
   for (const key of ['readableFont', 'wideLines', 'monoResults', 'reduceMotion', 'announce', 'pauseHidden', 'retroEffects']) {

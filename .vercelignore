@@ -1,2 +1,7 @@
 packages/web/test
+packages/core/test
+packages/core/tools
+scripts
+tests
+docs
 node_modules

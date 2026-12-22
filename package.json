@@ -4,8 +4,15 @@
   "type": "module",
   "description": "A code and lore puzzle solver: radio-style web frontend, keyword-cipher backend.",
   "scripts": {
-    "test": "node --test \"packages/web/test/*.test.js\"",
-    "start": "python3 -m http.server 8000"
+    "test": "node --test \"packages/*/test/*.test.js\"",
+    "start": "node scripts/serve.mjs",
+    "copy-ocr": "node scripts/copy-ocr.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^7.0.0"
+  }
 }
