@@ -33,7 +33,10 @@ The site is plain static files, so there is no build step.
 `vercel.json` adds security headers to every page, including a Content Security Policy that only
 allows this site's own scripts and styles (no inline code, no outside servers). It already allows
 WebAssembly (`'wasm-unsafe-eval'`) and workers, so your C engine and worker pool will run without
-changes. If you ever load something from another site (a font, an API), add that site to the policy.
+changes. The site is also cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin` plus
+`Cross-Origin-Embedder-Policy: require-corp`), which turns on `SharedArrayBuffer`, so a C engine
+built with Emscripten threads (`-pthread`) works too. Check it in the browser console with
+`crossOriginIsolated`, which should print `true`. If you ever load something from another site (a font, an API), add that site to the policy.
 
 Until `packages/core/src/index.js` exists, the deployed page runs in demo mode with a banner.
 

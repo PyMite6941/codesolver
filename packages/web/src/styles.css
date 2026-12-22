@@ -1,4 +1,4 @@
-/* CODE SOLVER: terminal zine meets pirate radio.
+/* CODE SOLVER: terminal zine look with a tuner panel.
    Every color is a variable, so a theme is only a new set of variables.
    Text on its background is at least 4.5:1 contrast in every theme (WCAG AA). */
 :root {
@@ -94,7 +94,7 @@ body {
 .masthead b:nth-child(4n+2) { background: var(--cut-2); color: var(--bg); --r: 3deg; font-family: Georgia, serif; }
 .masthead b:nth-child(4n+3) { background: var(--cut-3); color: #141414; --r: -2deg; }
 .masthead b:nth-child(4n)   { background: var(--paper); color: var(--ink); --r: 5deg; outline: 2px solid var(--ink); font-family: var(--mono); }
-.tagline { margin: 0; font-family: var(--mono); color: var(--muted); font-size: .9rem; flex: 1; }
+.top #open-settings { margin-left: auto; }
 .banner { margin: 0 1.5rem; padding: .5rem .75rem; border: 1px dashed var(--rule); color: var(--muted); font-family: var(--ui); }
 
 /* ---------- layout ---------- */
