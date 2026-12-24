@@ -64,6 +64,25 @@ test('stop rejects with AbortError and ends every worker', async () => {
   assert.equal(FakeWorker.live, 0);
 });
 
+test('finished workers are reused by the next run, stopped ones are not', async () => {
+  const idle = []; let made = 0;
+  const pooled = () => make({
+    makeWorker: () => idle.pop() ?? (made++, new FakeWorker()),
+    releaseWorker: (thread) => idle.push(thread),
+  });
+  const first = await pooled().run(JOB);
+  assert.deepEqual([made, idle.length], [4, 4]);
+  // A different message, so an old job left in a worker would show.
+  const other = await pooled().run({ ...JOB, ciphertext: 'KUVNGYCGYMAJOWVUZ' });
+  assert.deepEqual(other, await make().run({ ...JOB, ciphertext: 'KUVNGYCGYMAJOWVUZ' }));
+  assert.deepEqual(await pooled().run(JOB), first);
+  assert.equal(made, 4);
+  const solver = pooled(), run = solver.run(JOB);
+  solver.stop();
+  await assert.rejects(run, { name: 'AbortError' });
+  assert.equal(idle.length, 0);
+});
+
 test('pause holds the run and resume finishes it', async () => {
   const solver = make(); let done = 0;
   const run = solver.run({ ...JOB, onProgress: (d) => { done = d; } });

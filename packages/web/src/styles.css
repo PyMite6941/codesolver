@@ -159,7 +159,7 @@ input[type="file"]::file-selector-button {
 
 /* Chips: real checkboxes, styled as stickers. */
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
-.chips legend { width: 100%; }
+.chips legend:not(.visually-hidden) { width: 100%; }
 .chip { margin: 0; }
 .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .chip span {

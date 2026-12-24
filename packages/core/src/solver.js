@@ -13,16 +13,18 @@ const MAX_CHUNK = 5_000;
 const LIMITS = { ciphertext: 100_000, keyLength: 64, keyCount: 20_000, topN: 50 };
 
 export class Solver {
-  #mode; #processing; #cores; #makeWorker;
+  #mode; #processing; #cores; #makeWorker; #releaseWorker;
   #workers = [];
   #run = null;      // everything about the current run, or null
   #paused = false;
 
-  constructor({ mode, processing, cores, makeWorker }) {
+  // releaseWorker gets each healthy, idle worker a run no longer needs. By default it is ended.
+  constructor({ mode, processing, cores, makeWorker, releaseWorker = (thread) => thread.terminate() }) {
     this.#mode = mode;
     this.#processing = processing;
     this.#cores = cores;
     this.#makeWorker = makeWorker;
+    this.#releaseWorker = releaseWorker;
   }
 
   async run({ ciphertext, keys, methods, topN = 10, onProgress, onPartial, onTrying, onWorkers }) {
@@ -86,7 +88,7 @@ export class Solver {
   #feed(w) {
     const run = this.#run;
     if (w.retiring) {
-      w.thread.terminate();
+      this.#letGo(w);
       this.#workers = this.#workers.filter((other) => other !== w);
       return;
     }
@@ -124,7 +126,7 @@ export class Solver {
     run.onProgress?.(run.done, run.total);
     run.onWorkers?.(this.#workers.map(({ id, last, done, rate }) => ({ id, ...last, done, rate })));
 
-    if (run.done === run.total) this.#finish(() => run.resolve(toResults(run.best)));
+    if (run.done === run.total) this.#finish(() => run.resolve(toResults(run.best)), true);
     else if (this.#run === run) this.#feed(w); // a callback may have pressed stop
   }
 
@@ -134,11 +136,19 @@ export class Solver {
   }
   #fail(err) { this.#finish((run) => run.reject(err)); }
 
-  #finish(settle) {
+  // Only a worker that has answered and owes nothing is safe to use again: a late answer would
+  // be counted in the next run.
+  #letGo(w) {
+    w.thread.onmessage = w.thread.onerror = null;
+    if (w.done > 0 && !w.chunk) this.#releaseWorker(w.thread);
+    else w.thread.terminate();
+  }
+
+  #finish(settle, completed = false) {
     const run = this.#run;
     if (!run) return;
     this.#run = null;
-    for (const w of this.#workers) w.thread.terminate();
+    for (const w of this.#workers) completed ? this.#letGo(w) : w.thread.terminate();
     this.#workers = [];
     settle(run);
   }

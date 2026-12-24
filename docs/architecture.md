@@ -39,7 +39,7 @@ The two packages meet only at [the contract](../packages/web/CONTRACT.md).
 4. Each worker (`chunk.js`) decodes, scores, and returns only tries good enough for the current top ten.
 5. The solver merges them. Equal scores go to the lower number, so the result doesn't depend on timing.
 
-Stopping ends the workers at once. Pausing hands out no new chunks.
+Workers that finish a scan are kept for the next one. Stopping ends the workers at once. Pausing hands out no new chunks.
 
 ## Scoring
 
