@@ -3,7 +3,7 @@
 
 import { loadSettings, applySettings, bindSettingsDialog, saveSettings } from './settings.js';
 import { buildKeyList, Runner } from './controller.js';
-import { bindMediaInput } from './media-input.js';
+import { bindMediaInput, KIND_NAMES } from './media-input.js';
 import { loadBackend } from './backend.js';
 import { PACKS, CUSTOM_PACK_ID } from './packs/index.js';
 import { METHODS, methodById } from './methods.js';
@@ -15,7 +15,7 @@ const safe = (value, max = 128) => cleanText(String(value ?? ''), max).text;
 const $ = (sel) => document.querySelector(sel);
 const els = {
   form: $('#decode-form'), cipher: $('#ciphertext'), keys: $('#keys'),
-  packs: $('#packs'), methods: $('#methods'), custom: $('#custom-words'),
+  packs: $('#packs'), methods: $('#methods'), keyless: $('#keyless-methods'), custom: $('#custom-words'),
   keyCount: $('#key-count'), run: $('#run'), stop: $('#stop'),
   needle: $('#needle'), progressText: $('#progress-text'),
   onAir: $('#on-air'), nowMethod: $('#now-method'), nowKey: $('#now-key'),
@@ -53,6 +53,8 @@ if (backend.kind === 'mock') {
   els.banner.textContent = 'Demo mode: the decoder is not connected yet, so every result is a placeholder.';
 }
 
+const countTries = backend.countTries ?? ((keys, methods) => keys.length * methods.length);
+
 // ---------- chips: packs and methods ----------
 function chip({ name, value, label, small, checked, disabled, title }) {
   const wrap = document.createElement('label');
@@ -81,7 +83,7 @@ els.packs.append(chip({
 
 for (const m of METHODS) {
   const ok = supported.has(m.id);
-  els.methods.append(chip({
+  (m.keyless ? els.keyless : els.methods).append(chip({
     name: 'method', value: m.id, label: m.name, small: ok ? m.tag : 'not built yet',
     checked: ok && settings.methods.includes(m.id), disabled: !ok, title: m.note,
   }));
@@ -101,8 +103,8 @@ document.querySelectorAll('input[name="mode"]').forEach((r) => { r.checked = r.v
 
 function currentKeys() { return buildKeyList(els.keys.value, checkedValues('pack'), settings.customWords); }
 function updateCount() {
-  const keys = currentKeys().length, methods = checkedValues('method').length;
-  els.keyCount.textContent = `${keys} keywords × ${methods} method${methods === 1 ? '' : 's'} = ${keys * methods} tries`;
+  const keys = currentKeys(), methods = checkedValues('method');
+  els.keyCount.textContent = `${keys.length} keywords, ${methods.length} method${methods.length === 1 ? '' : 's'} = ${countTries(keys, methods)} tries`;
 }
 els.form.addEventListener('change', (e) => {
   if (e.target.name === 'pack') { settings.packs = checkedValues('pack'); saveSettings(settings); }
@@ -165,9 +167,9 @@ const runner = new Runner(backend.createSolver, settings, {
     els.progressText.textContent = paused ? 'Paused while this tab is hidden.' : 'Back on air.';
     els.onAir.textContent = paused ? 'PAUSED' : 'ON AIR';
   },
-});
+}, countTries);
 
-// ---------- photo and video input ----------
+// ---------- image, video and audio input ----------
 const media = bindMediaInput({
   settings,
   save: () => saveSettings(settings),
@@ -183,9 +185,9 @@ els.form.addEventListener('submit', (e) => {
   const ciphertext = cleaned.text.trim();
   const keys = currentKeys();
   const methods = checkedValues('method').filter((id) => supported.has(id));
-  if (!ciphertext) return complain(settings.input === 'text' ? 'Paste some coded text first.' : `Choose a ${settings.input} first, or type the code.`, els.cipher);
-  if (!keys.length) return complain('Type a keyword or tick a keyword pack.', els.keys);
-  if (!methods.length) return complain('Tick at least one method.', els.methods.querySelector('input:not(:disabled)'));
+  if (!ciphertext) return complain(settings.input === 'text' ? 'Paste some coded text first.' : `Choose ${KIND_NAMES[settings.input]} first, or type the code.`, els.cipher);
+  if (!methods.length) return complain('Tick at least one method.', els.keyless.querySelector('input:not(:disabled)'));
+  if (!countTries(keys, methods)) return complain('Those methods need a keyword. Type one or tick a keyword pack.', els.keys);
   runner.run(ciphertext, keys, methods);
   // Tell her when the cleaner changed something, so a result never surprises her.
   const notes = [];

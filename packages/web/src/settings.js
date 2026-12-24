@@ -12,7 +12,7 @@ const KNOWN = {
   themes: ['system', 'light', 'dark', 'yellow', 'red', 'contrast'],
   modes: ['saver', 'balanced', 'max'],
   processing: ['parallel', 'sequential'],
-  inputs: ['text', 'photo', 'video'],
+  inputs: ['text', 'photo', 'video', 'audio'],
   packs: [...PACKS.map((p) => p.id), CUSTOM_PACK_ID],
   methods: METHODS.map((m) => m.id),
 };
@@ -21,7 +21,7 @@ const KNOWN = {
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const DEFAULTS = Object.freeze({
-  input: 'text',        // text | photo | video: where the coded message comes from
+  input: 'text',        // text | photo (shown as Image) | video | audio: where the coded message comes from
   theme: 'system',      // system | light | dark | yellow | red | contrast
   textScale: 1,         // 1 = 100%, 2 = 200%
   readableFont: false,
@@ -34,7 +34,8 @@ export const DEFAULTS = Object.freeze({
   processing: 'parallel', // parallel (many workers) | sequential (one try at a time)
   mode: 'balanced',     // saver | balanced | max
   packs: ['twenty-one-pilots'], // keyword packs ticked
-  methods: ['vigenere'],        // methods ticked
+  // methods ticked: Vigenère and everything quick that needs no keyword
+  methods: [...METHODS.filter((m) => m.keyless && m.id !== 'cryptogram').map((m) => m.id), 'vigenere'],
   customWords: [],              // her own pack
 });
 

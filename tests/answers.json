@@ -106,5 +106,86 @@
     "key": "AXOLOTL",
     "code": "TEFPS VLKKJ QEME FQW XOXK ARWDOTK ES CWEV XZSW EPA BU SDDPC",
     "message": "THREE CARDS MAKE ONE LONG MESSAGE SO KEEP THEM ALL IN ORDER"
+  },
+  {
+    "file": "text/13-end-credits.txt",
+    "level": "easy",
+    "kind": "text",
+    "method": "caesar",
+    "key": "SHIFT 3",
+    "code": "Vwdb rxw ri wkh zrrgv diwhu gdun, dqg qhyhu vkdnh kdqgv zlwk d wuldqjoh.",
+    "message": "Stay out of the woods after dark, and never shake hands with a triangle."
+  },
+  {
+    "file": "text/14-triple-locked.txt",
+    "level": "hard",
+    "kind": "text",
+    "method": "atbash",
+    "key": "A=Z, SHIFT 3",
+    "code": "4-16-19 12-23-5-4 8-23-17-19 9-18 4-16-19 14-9-3-6-10-23-12 15-5 3-10-20-19-6 4-16-19 2-19-10-20-15-10-17 11-23-21-16-15-10-19",
+    "message": "THE LAST PAGE OF THE JOURNAL IS UNDER THE VENDING MACHINE"
+  },
+  {
+    "file": "text/15-night-radio.txt",
+    "level": "easy",
+    "kind": "text",
+    "method": "morse",
+    "key": "DOT=.",
+    "code": ".-- . / .- .-. . / ... - .. .-.. .-.. / .- .-- .- -.- . / --- -. / - .... . / --- - .... . .-. / ... .. -.. . / --- ..-. / - .... . / .-- .- .-.. .-..",
+    "message": "WE ARE STILL AWAKE ON THE OTHER SIDE OF THE WALL"
+  },
+  {
+    "file": "text/16-odd-letter.txt",
+    "level": "medium",
+    "kind": "text",
+    "method": "hidden",
+    "key": "CAPITALS",
+    "code": "we leFt the fire burning lOw and waLked aLong the river until mOrning. nobody spoke. the Wind Took tHe smokE eastward, the birds went quiet, and bY noon thE city was onLy a paLe line behind us. nObody looked back. We Took turns cArrying the maP and thE lantern, and we kept to the yellow path.",
+    "message": "FOLLOWTHEYELLOWTAPE"
+  },
+  {
+    "file": "text/17-knocking.txt",
+    "level": "medium",
+    "kind": "text",
+    "method": "square",
+    "key": "NO K (TAP)",
+    "code": "25 45 43 44 / 12 15 21 34 42 15 / 33 34 34 33 / 44 23 15 / 22 45 11 42 14 / 21 11 31 31 43 / 11 43 31 15 15 35 / 43 34 / 14 24 22 / 44 23 15 33",
+    "message": "JUST BEFORE NOON THE GUARD FALLS ASLEEP SO DIG THEN"
+  },
+  {
+    "file": "text/18-new-alphabet.txt",
+    "level": "hard",
+    "kind": "text",
+    "method": "cryptogram",
+    "key": "",
+    "code": "Fgwgrn of zgvf ktdtdwtkl vig eqkctr zitlt lndwgsl ofzg zit gsr lzgft vqss, wxz tctkn lxddtk qfgzitk soft qhhtqkl. Vt eghotr zitd rgvf gft wn gft, uqct tqei lndwgs ozl gvf stzztk, qfr vqoztr ygk zit hqzztkf zg ligv ozltsy. Zit ligkztlz vgkrl eqdt yoklz.",
+    "message": "Nobody in town remembers who carved these symbols into the old stone wall, but every summer another line appears. We copied them down one by one, gave each symbol its own letter, and waited for the pattern to show itself. The shortest words came first."
+  },
+  {
+    "file": "text/19-zigzag.txt",
+    "level": "medium",
+    "kind": "text",
+    "method": "rail-fence",
+    "key": "4 RAILS",
+    "code": "TDSDT TTSHI GEUDO UTETS AEAER EOPNW BHLES YHMBG ANERT E",
+    "message": "The bridge goes up and down but the letters stay the same"
+  },
+  {
+    "file": "photos/20-number-sign.png",
+    "level": "easy",
+    "kind": "photo",
+    "method": "a1z26",
+    "key": "A=1",
+    "code": "2-18-9-14-7 1 20-15-18-3-8 1-14-4 6-15-12-12-15-23 20-8-5 18-9-22-5-18",
+    "message": "BRING A TORCH AND FOLLOW THE RIVER"
+  },
+  {
+    "file": "audio/21-dead-air.wav",
+    "level": "easy",
+    "kind": "audio",
+    "method": "morse",
+    "key": "DOT=.",
+    "code": "-.- . . .--. / .-.. .. ... - . -. .. -. --. / .- ..-. - . .-. / -- .. -.. -. .. --. .... -",
+    "message": "KEEP LISTENING AFTER MIDNIGHT"
   }
 ]

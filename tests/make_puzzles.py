@@ -1,15 +1,20 @@
 """Rebuilds the practice puzzles in this folder.
 
     pip install pillow          (and have ffmpeg installed, for the videos)
-    python tests/make_puzzles.py
+    python tests/make_puzzles.py            (all of them)
+    python tests/make_puzzles.py 16 20      (only these pictures and files)
 
 The encryption here is written separately from the solver on purpose: when the solver opens
 these puzzles, two independent pieces of code agree. SPOILERS: the answers are below.
 """
 import json
+import math
 import shutil
 import subprocess
+import sys
 import tempfile
+import wave
+from array import array
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -43,7 +48,35 @@ PUZZLES = [
      "WATCH UNTIL THE VERY END OR YOU WILL MISS HALF OF IT"),
     ("12-three-cards", "hard", "video", "autokey", "AXOLOTL",
      "THREE CARDS MAKE ONE LONG MESSAGE SO KEEP THEM ALL IN ORDER"),
+    # No keyword needed. The key names the setting that opens it, spelled as the app shows it.
+    ("13-end-credits", "easy", "text", "caesar", "SHIFT 3",
+     "Stay out of the woods after dark, and never shake hands with a triangle."),
+    ("14-triple-locked", "hard", "text", "atbash", "A=Z, SHIFT 3",
+     "THE LAST PAGE OF THE JOURNAL IS UNDER THE VENDING MACHINE"),
+    ("15-night-radio", "easy", "text", "morse", "DOT=.",
+     "WE ARE STILL AWAKE ON THE OTHER SIDE OF THE WALL"),
+    ("16-odd-letter", "medium", "text", "hidden", "CAPITALS",
+     "FOLLOWTHEYELLOWTAPE"),
+    ("17-knocking", "medium", "text", "square", "NO K (TAP)",
+     "JUST BEFORE NOON THE GUARD FALLS ASLEEP SO DIG THEN"),
+    ("18-new-alphabet", "hard", "text", "cryptogram", "",
+     "Nobody in town remembers who carved these symbols into the old stone wall, but every summer another "
+     "line appears. We copied them down one by one, gave each symbol its own letter, and waited for the "
+     "pattern to show itself. The shortest words came first."),
+    ("19-zigzag", "medium", "text", "rail-fence", "4 RAILS",
+     "The bridge goes up and down but the letters stay the same"),
+    ("20-number-sign", "easy", "photo", "a1z26", "A=1",
+     "BRING A TORCH AND FOLLOW THE RIVER"),
+    ("21-dead-air", "easy", "audio", "morse", "DOT=.",
+     "KEEP LISTENING AFTER MIDNIGHT"),
 ]
+
+MORSE = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
+    ".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..").split()))
+# Ordinary writing for puzzle 16; the message is spelled by turning letters of it into capitals.
+COVER = ("we left the fire burning low and walked along the river until morning. nobody spoke. the wind took "
+         "the smoke eastward, the birds went quiet, and by noon the city was only a pale line behind us. nobody "
+         "looked back. we took turns carrying the map and the lantern, and we kept to the yellow path.")
 
 
 def letters(text):
@@ -61,6 +94,36 @@ def keyed(key, drop=""):
 
 
 def encrypt(method, key, text):
+    if method == "hidden":
+        code, at = list(COVER), -3
+        for c in text:
+            at = COVER.index(c.lower(), at + 3)  # a few letters apart, so it reads naturally
+            code[at] = c
+        return "".join(code)
+    if method == "morse":
+        return " / ".join(" ".join(MORSE[c] for c in word) for word in text.split())
+    if method == "a1z26":
+        return " ".join("-".join(str(x + 1) for x in letters(word)) for word in text.split())
+    if method == "square":
+        tap = "ABCDEFGHIJLMNOPQRSTUVWXYZ"
+        return " / ".join(" ".join("%d%d" % (tap.index(c) // 5 + 1, tap.index(c) % 5 + 1) for c in word)
+                          for word in text.replace("K", "C").split())
+    if method == "caesar":
+        return in_place(text, [(x + int(key.split()[1])) % 26 for x in letters(text)])
+    if method == "atbash":  # shift, then mirror, then write as numbers
+        shift = int(key.split()[-1])
+        return " ".join("-".join(str(25 - (x + shift) % 26 + 1) for x in letters(word)) for word in text.split())
+    if method == "cryptogram":
+        swapped = "QWERTYUIOPASDFGHJKLZXCVBNM"
+        return in_place(text, [AZ.index(swapped[x]) for x in letters(text)])
+    if method == "rail-fence":
+        rails, rows, row, step = int(key.split()[0]), {}, 0, 1
+        for x in letters(text):
+            rows.setdefault(row, []).append(AZ[x])
+            if row + step not in range(rails):
+                step = -step
+            row += step
+        return groups("".join("".join(rows[r]) for r in sorted(rows)))
     p, k = letters(text), letters(key)
     if method == "vigenere":
         return in_place(text, [(x + k[i % len(k)]) % 26 for i, x in enumerate(p)])
@@ -144,6 +207,27 @@ def video(name, code):
                         "-movflags", "+faststart", str(HERE / "videos" / f"{name}.mp4")], check=True)
 
 
+def audio(name, code):
+    """Morse beeps at 15 words a minute (80 ms dots) over a faint hum."""
+    rate, dot, sound = 11025, 0.08, []
+    def add(seconds, loud):
+        for i in range(int(rate * seconds)):
+            fade = min(1, i / 60, (rate * seconds - i) / 60)  # no clicks
+            t = len(sound) / rate
+            sound.append(0.5 * loud * fade * math.sin(2 * math.pi * 620 * t) + 0.02 * math.sin(2 * math.pi * 100 * t))
+    add(0.5, 0)
+    for word in code.split(" / "):
+        for letter in word.split():
+            for mark in letter:
+                add(dot if mark == "." else 3 * dot, 1)
+                add(dot, 0)
+            add(2 * dot, 0)
+        add(4 * dot, 0)
+    with wave.open(str(HERE / "audio" / f"{name}.wav"), "wb") as out:
+        out.setnchannels(1), out.setsampwidth(2), out.setframerate(rate)
+        out.writeframes(array("h", (int(v * 32767) for v in sound)).tobytes())
+
+
 def card_raw(text):
     """A card whose lines are already split, so typing never makes words jump."""
     img = Image.new("RGB", (1280, 720), "#f3ead2")
@@ -155,13 +239,15 @@ def main():
     answers = []
     for name, level, kind, method, key, message in PUZZLES:
         code = encrypt(method, key, message)
-        folder = {"text": "text", "photo": "photos", "video": "videos"}[kind]
-        suffix = {"text": "txt", "photo": "png", "video": "mp4"}[kind]
+        folder = {"text": "text", "photo": "photos", "video": "videos", "audio": "audio"}[kind]
+        suffix = {"text": "txt", "photo": "png", "video": "mp4", "audio": "wav"}[kind]
         (HERE / folder).mkdir(exist_ok=True)
-        if kind == "text":
+        if sys.argv[1:] and name[:2] not in sys.argv[1:]:
+            pass  # its answer is still listed below
+        elif kind == "text":
             (HERE / folder / f"{name}.txt").write_text(code + "\n", encoding="utf-8", newline="\n")
         else:
-            (photo if kind == "photo" else video)(name, code)
+            {"photo": photo, "video": video, "audio": audio}[kind](name, code)
         answers.append({"file": f"{folder}/{name}.{suffix}", "level": level, "kind": kind,
                         "method": method, "key": key, "code": code, "message": message})
         print(f"{folder}/{name}.{suffix}")

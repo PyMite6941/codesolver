@@ -1,7 +1,7 @@
 // The backend's front door. The web app imports only this file; see packages/web/CONTRACT.md.
-import { METHOD_IDS } from './ciphers.js';
+import { planJobs } from './chunk.js';
 import { planWorkers } from './plan.js';
-import { Solver } from './solver.js';
+import { METHOD_IDS, Solver } from './solver.js';
 
 const cores = () => globalThis.navigator?.hardwareConcurrency || 1;
 
@@ -11,6 +11,9 @@ export function getCapabilities() {
 
 // How many workers these settings give on this device, so the page can say so.
 export const workerCount = ({ mode, processing }) => planWorkers({ mode, processing, cores: cores() });
+
+// How many tries a scan will make. Methods that need no keyword don't depend on the key list.
+export const countTries = (keys, methods) => planJobs(keys, methods).total;
 
 export function createSolver({ mode = 'balanced', processing = 'parallel' } = {}) {
   return new Solver({

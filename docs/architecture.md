@@ -23,7 +23,7 @@ flowchart LR
 | Folder | What it is |
 | --- | --- |
 | `packages/core` | Decoding: ciphers, scoring, the worker pool. Knows nothing about the page |
-| `packages/web` | The page, settings, keyword packs, photo and video reading |
+| `packages/web` | The page, settings, keyword packs, image, video and audio reading |
 | `packages/web/vendor/tesseract` | OCR engine, copied by `npm run copy-ocr`. Don't edit |
 | `scripts` | Local server and the vendor copy |
 | `tests` | Practice puzzles for people; also checked by `npm test` |

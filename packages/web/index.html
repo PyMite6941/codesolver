@@ -24,24 +24,47 @@
 
   <p id="backend-banner" class="banner" role="status" hidden></p>
 
-  <main id="main" class="board">
+  <main id="main">
+  <!-- The four ways in, each with the tools it offers. The choice sets up panel 01. -->
+  <div class="kinds" id="input-kind" role="radiogroup" aria-label="Where is the code?">
+    <div class="kind">
+      <h2><input type="radio" name="input" value="text" id="kind-text" aria-describedby="tools-text" checked><label for="kind-text">Text</label></h2>
+      <ul id="tools-text"><li>17 kinds of code</li><li>Your own keywords</li><li>Letters, numbers, Morse</li></ul>
+    </div>
+    <div class="kind">
+      <h2><input type="radio" name="input" value="photo" id="kind-photo" aria-describedby="tools-photo"><label for="kind-photo">Image</label></h2>
+      <ul id="tools-photo"><li>Read printed letters</li><li>Read number codes</li></ul>
+    </div>
+    <div class="kind">
+      <h2><input type="radio" name="input" value="video" id="kind-video" aria-describedby="tools-video"><label for="kind-video">Video</label></h2>
+      <ul id="tools-video"><li>Read text on screen</li><li>Join several screens</li></ul>
+    </div>
+    <div class="kind">
+      <h2><input type="radio" name="input" value="audio" id="kind-audio" aria-describedby="tools-audio"><label for="kind-audio">Audio</label></h2>
+      <ul id="tools-audio"><li>Decode Morse beeps</li><li>Play it backwards</li><li>See hidden pictures</li></ul>
+    </div>
+  </div>
+
+  <div class="board">
     <!-- LEFT: what to decode and how -->
     <form id="decode-form" class="stack" novalidate>
       <section class="zine tilt-l" aria-labelledby="tx-title">
         <h2 id="tx-title" class="label-strip">01 / Transmission</h2>
-        <fieldset class="chips" id="input-kind">
-          <legend>Where is the code?</legend>
-          <label class="chip"><input type="radio" name="input" value="text" checked><span>Text</span></label>
-          <label class="chip"><input type="radio" name="input" value="photo"><span>Photo</span></label>
-          <label class="chip"><input type="radio" name="input" value="video"><span>Video</span></label>
-        </fieldset>
-
         <div id="media" hidden>
-          <label for="media-file" class="prompt" id="media-label">&gt; choose a photo</label>
+          <label for="media-file" class="prompt" id="media-label">&gt; choose an image</label>
           <input type="file" id="media-file" aria-describedby="media-help media-status">
           <p id="media-help" class="help">Read on this device; it is never uploaded.</p>
-          <img id="photo-preview" class="preview" alt="The photo you chose" hidden>
+          <img id="photo-preview" class="preview" alt="The image you chose" hidden>
           <video id="video-preview" class="preview" controls muted playsinline hidden></video>
+          <div id="audio-tools" hidden>
+            <p class="mini-label" id="forwards-label">As recorded</p>
+            <audio id="audio-forwards" controls aria-labelledby="forwards-label"></audio>
+            <p class="mini-label" id="backwards-label">Backwards</p>
+            <audio id="audio-backwards" controls aria-labelledby="backwards-label"></audio>
+            <p class="mini-label" id="picture-label">Sound picture</p>
+            <div id="audio-picture" class="sound-picture"></div>
+            <p class="help">Time runs left to right, high notes at the top. Look for letters or shapes.</p>
+          </div>
           <p id="media-status" class="counter" role="status"></p>
           <button id="media-cancel" type="button" hidden>Cancel reading</button>
         </div>
@@ -49,7 +72,7 @@
         <label for="ciphertext" class="prompt" id="ciphertext-label">&gt; paste the coded signal</label>
         <textarea id="ciphertext" class="terminal-input" rows="5" maxlength="100000" spellcheck="false" autocomplete="off"
           aria-describedby="ciphertext-help" required></textarea>
-        <p id="ciphertext-help" class="help">Exactly as you found it. Spaces and punctuation are fine.</p>
+        <p id="ciphertext-help" class="help">Exactly as you found it. Letters, numbers, or dots and dashes.</p>
       </section>
 
       <section class="zine tilt-r" aria-labelledby="keys-title">
@@ -77,8 +100,12 @@
 
       <section class="zine tilt-l" aria-labelledby="methods-title">
         <h2 id="methods-title" class="label-strip">03 / Methods</h2>
+        <fieldset class="chips" id="keyless-methods">
+          <legend>No keyword needed</legend>
+          <!-- filled in by app.js from src/methods.js -->
+        </fieldset>
         <fieldset class="chips" id="methods">
-          <legend class="visually-hidden">Encryption methods to try</legend>
+          <legend>Tried with your keywords</legend>
           <!-- filled in by app.js from src/methods.js -->
         </fieldset>
 
@@ -145,6 +172,7 @@
         <ol id="results" class="results"></ol>
       </section>
     </div>
+  </div>
   </main>
 
   <dialog id="settings" aria-labelledby="settings-title">

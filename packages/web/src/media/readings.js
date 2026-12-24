@@ -1,6 +1,6 @@
 // Turns what was read from many video frames into one message. Pure text work, no browser needed.
 
-const letters = (text) => text.toUpperCase().replace(/[^A-Z]/g, '');
+const letters = (text) => text.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 // OCR text tidied up: edges trimmed, blank lines dropped.
 export const tidy = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean).join('\n');

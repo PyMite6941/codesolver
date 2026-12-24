@@ -41,7 +41,9 @@ export function throttle(fn, ms) {
 // view = { onStart, onProgress(done, total), onTrying(method, key), onWorkers(list),
 //          onPartial(list), onDone(list), onStopped(list), onError(err), onPause(paused) }
 export class Runner {
-  constructor(createSolver, settings, view) {
+  // countTries is optional: without it, every key is tried with every method.
+  constructor(createSolver, settings, view, countTries = (keys, methods) => keys.length * methods.length) {
+    this.countTries = countTries;
     this.createSolver = createSolver;
     this.settings = settings;
     this.view = view;
@@ -59,7 +61,7 @@ export class Runner {
     this.solver = solver;
     this.paused = false; // a run that ended while hidden must not leave the next one marked paused
     this.best = [];
-    const total = keys.length * methods.length;
+    const total = this.countTries(keys, methods);
     this.view.onStart?.(total);
 
     // Late callbacks from a stopped or replaced run are ignored, so they can't overwrite the screen.

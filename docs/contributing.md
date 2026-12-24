@@ -21,6 +21,9 @@ there. Spaces, accents and capitals are cleaned for you.
 2. Add its id, name and tag to `packages/web/src/methods.js`.
 3. Add a test with a published example, not one made with your own code.
 
+A method that needs no keyword goes in `KEYLESS` in `packages/core/src/keyless.js` instead: a list of labels and a
+`solve` that returns the message or `null`. Mark it `keyless: true` in `methods.js`.
+
 ## Add a practice puzzle
 
 Edit the list in `tests/make_puzzles.py`, run it, and add a row with a hint to `tests/README.md`.

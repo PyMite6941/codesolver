@@ -1,4 +1,4 @@
-// The six decoders. Each one is pure math on letter numbers (A=0 ... Z=25):
+// The six keyword decoders (keyless.js has the ones that need no keyword). Each one is pure math on letter numbers (A=0 ... Z=25):
 //   decode(cipher: Uint8Array, key: number[], out: Uint8Array)  fills `out` with the plaintext.
 // No strings in here, so it is quick, and any one of these could later move to C as it is.
 
@@ -91,7 +91,7 @@ export const CIPHERS = {
   },
 };
 
-export const METHOD_IDS = Object.keys(CIPHERS);
+export const KEYED_IDS = Object.keys(CIPHERS);
 
 // The key's letters once each, then every unused letter in A to Z order.
 function keyedOrder(k) {

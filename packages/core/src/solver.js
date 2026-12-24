@@ -1,8 +1,11 @@
 // The boss: splits a run into chunks, hands them to workers and merges what comes back.
 // Workers ask for more as they finish, so a slow core never holds up a fast one.
-import { jobAt, byBest } from './chunk.js';
-import { METHOD_IDS, toLetters } from './ciphers.js';
+import { planJobs, topOf } from './chunk.js';
+import { KEYED_IDS } from './ciphers.js';
+import { KEYLESS_IDS } from './keyless.js';
 import { planWorkers } from './plan.js';
+
+export const METHOD_IDS = [...KEYLESS_IDS, ...KEYED_IDS];
 
 const CHUNK_MS = 40;       // aim for chunks this long: quick to pause, cheap to coordinate
 const MAX_CHUNK = 5_000;
@@ -25,13 +28,13 @@ export class Solver {
   async run({ ciphertext, keys, methods, topN = 10, onProgress, onPartial, onTrying, onWorkers }) {
     check({ ciphertext, keys, methods, topN });
     if (this.#run) throw new Error('This solver is already running.');
-    const total = keys.length * methods.length;
+    const plan = planJobs(keys, methods), total = plan.total;
     if (total === 0) return [];
 
     return new Promise((resolve, reject) => {
       this.#run = {
         job: { ciphertext, keys, methods, topN },
-        total, next: 0, done: 0, best: [],
+        plan, total, next: 0, done: 0, best: [],
         onProgress, onPartial, onTrying, onWorkers, resolve, reject,
       };
       this.#paused = false;
@@ -94,7 +97,8 @@ export class Solver {
     const start = run.next;
     run.next += count;
     w.chunk = { start, count };
-    w.last = jobAt(start, run.job.keys, run.job.methods);
+    const { method, key } = run.plan.at(start);
+    w.last = { method, key };
     const full = run.best.length === run.job.topN;
     w.thread.postMessage({ type: 'chunk', start, count, floor: full ? run.best.at(-1).score : -Infinity });
     run.onTrying?.(w.last.method, w.last.key);
@@ -114,7 +118,7 @@ export class Solver {
     w.size = Math.max(1, Math.min(MAX_CHUNK, count * 8, Math.round(speed * CHUNK_MS)));
 
     if (best.length) {
-      run.best = [...run.best, ...best].sort(byBest).slice(0, run.job.topN);
+      run.best = topOf([...run.best, ...best], run.job.topN);
       run.onPartial?.(toResults(run.best));
     }
     run.onProgress?.(run.done, run.total);
@@ -144,7 +148,7 @@ const toResults = (best) => best.map(({ method, key, plaintext, score }) => ({ m
 
 function check({ ciphertext, keys, methods, topN }) {
   if (typeof ciphertext !== 'string' || ciphertext.length > LIMITS.ciphertext) throw new Error('The coded text is missing or too long.');
-  if (!toLetters(ciphertext).length) throw new Error('The coded text has no letters A to Z to decode.');
+  if (!/[a-z0-9]|[.\-·•–—_−]\s*[.\-·•–—_−]/i.test(ciphertext)) throw new Error('The coded text has no letters, numbers or Morse code to decode.');
   if (!Array.isArray(keys) || keys.length > LIMITS.keyCount) throw new Error('The keyword list is missing or too long.');
   if (!keys.every((k) => typeof k === 'string' && k.length <= LIMITS.keyLength && /^[A-Z]+$/.test(k))) throw new Error('Keywords can only use the letters A to Z.');
   if (!Array.isArray(methods) || !methods.every((m) => METHOD_IDS.includes(m))) throw new Error('Unknown decoding method.');

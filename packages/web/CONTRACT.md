@@ -22,7 +22,7 @@ can click around the UI). The banner at the top tells you which one is running.
 - `cores`: how many CPU threads the device reports (in the browser: `navigator.hardwareConcurrency`).
 - `wasm`: `true` once your C engine is loaded. The Settings screen shows both.
 - `methods`: the method ids you can really run. The frontend knows these ids (see `src/methods.js`):
-  `vigenere`, `beaufort`, `autokey`, `keyed-alphabet`, `playfair`, `columnar`. Any it knows but you
+  keyword ones such as `vigenere` and `playfair`, and `keyless` ones such as `caesar` and `morse`. Any it knows but you
   don't list show as "not built yet". Start with just `['vigenere']`.
 
 ### `createSolver({ mode, processing }) → Solver`
@@ -44,15 +44,20 @@ How many workers each mode really uses is **your decision**. The frontend only p
 
 How many workers those settings give on this device. The page shows it under Power.
 
+### Optional: `countTries(keys, methods) → number`
+
+How many tries a run will make. Methods marked `keyless` in `methods.js` have a fixed number of tries however long
+the key list is. Without this function the page assumes keys × methods.
+
 ### `solver.run(job) → Promise<Result[]>`
 
 ```js
 const results = await solver.run({
   ciphertext: 'LXFOPVEFRNHR',        // string, as the user typed it
   keys: ['LEMON', 'DEMA', ...],      // A to Z only, uppercase, duplicates removed, her typed keys first
-  methods: ['vigenere', 'beaufort'], // the methods she ticked; try every key with every method
+  methods: ['vigenere', 'beaufort'], // the methods she ticked; try every key with every keyword method
   topN: 10,                          // how many results to keep
-  onProgress: (done, total) => {},   // total = keys.length × methods.length
+  onProgress: (done, total) => {},   // total = countTries(keys, methods)
   onPartial: (bestSoFar) => {},      // optional: the current top list now and then
   onTrying: (method, key) => {},     // optional: what is being tried right now (drives the live log)
   onWorkers: (list) => {},           // optional: one entry per worker (drives the channel meters)

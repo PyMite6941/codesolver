@@ -91,7 +91,7 @@ test('switching settings mid-run changes the workers without losing tries', asyn
 });
 
 test('bad input and broken workers give a clear error, not a hang', async () => {
-  await assert.rejects(make().run({ ...JOB, ciphertext: '12 34!' }), /no letters/);
+  await assert.rejects(make().run({ ...JOB, ciphertext: '?! é' }), /no letters/);
   await assert.rejects(make().run({ ...JOB, keys: ['a b'] }), /A to Z/);
   await assert.rejects(make().run({ ...JOB, methods: ['constructor'] }), /Unknown/);
   assert.deepEqual(await make().run({ ...JOB, keys: [] }), []);

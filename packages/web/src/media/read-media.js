@@ -14,9 +14,9 @@ export const MEDIA_LIMITS = Object.freeze({
 export const abortError = () => Object.assign(new Error('stopped'), { name: 'AbortError' });
 
 export function checkFile(kind, file) {
-  if (!file.type.startsWith(kind === 'photo' ? 'image/' : 'video/')) throw new Error(`That file is not a ${kind}.`);
+  if (!file.type.startsWith(kind === 'photo' ? 'image/' : 'video/')) throw new Error(kind === 'photo' ? 'That file is not an image.' : 'That file is not a video.');
   const max = kind === 'photo' ? MEDIA_LIMITS.photoBytes : MEDIA_LIMITS.videoBytes;
-  if (file.size > max) throw new Error(`That ${kind} is over ${max / 1024 / 1024} MB. Try a smaller one.`);
+  if (file.size > max) throw new Error(`That ${kind === 'photo' ? 'image' : kind} is over ${max / 1024 / 1024} MB. Try a smaller one.`);
 }
 
 // workers: how many the Processing and Power settings allow. onStatus(text) reports progress.
@@ -42,8 +42,8 @@ export async function readMedia(kind, file, { workers = 1, signal, onStatus = ()
 async function readPhoto(file, pool, onStatus) {
   let picture;
   try { picture = await createImageBitmap(file); }
-  catch { throw new Error('This browser cannot open that photo. Try a PNG or JPEG.'); }
-  onStatus('Reading the photo...');
+  catch { throw new Error('This browser cannot open that image. Try a PNG or JPEG.'); }
+  onStatus('Reading the image...');
   const { text } = await pool.read(prepare(picture, picture.width, picture.height));
   picture.close();
   return tidy(text);

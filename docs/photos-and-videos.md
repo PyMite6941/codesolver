@@ -1,6 +1,6 @@
-# Photos and videos
+# Images, video and audio
 
-Under **Where is the code?** pick **Photo** or **Video**, then choose a file. The app reads the letters
+Pick **Image** or **Video** at the top, then choose a file. (For sound, see [Audio](#audio).) The app reads the letters
 into the text box, you check them, and then you scan as usual.
 
 **Always compare the text box with the picture.** For most methods one missing or extra letter ruins
@@ -16,7 +16,7 @@ Handwriting, decorative fonts, strong angles and symbols that aren't letters are
 
 ## Limits
 
-| | Photo | Video |
+| | Image | Video |
 | --- | --- | --- |
 | Largest file | 25 MB | 300 MB |
 | Formats | What your browser opens: PNG, JPEG, WebP | What your browser plays: MP4, WebM |
@@ -32,6 +32,17 @@ to the part with the code. Sound is ignored.
 - Text that is being typed out ends as the full message.
 - Separate screens are joined in the order they appear. Two screens in a row with nearly the same text
   count as one, so check the result.
+
+## Audio
+
+Pick **Audio** and choose a sound file, or a video to use its sound. Up to 50 MB and 10 minutes.
+
+- **Morse beeps** are found and typed out as dots and dashes. Then press **Start scanning**. This needs steady
+  beeps of one pitch; hand-sent, very noisy or flashing-light Morse may not be recognised.
+- **Backwards** plays the sound from end to start, for reversed speech.
+- **Sound picture** draws pitch over time. Some artists hide words or shapes there.
+
+Speech is not turned into text. If you hear a code, type it in.
 
 ## Privacy
 

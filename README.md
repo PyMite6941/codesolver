@@ -6,7 +6,8 @@ Two halves:
   a tuner that tunes noise into text, live channel meters per worker, a scan log of every method and
   key tried, settings for themes and accessibility, and a mock backend used only if the real one can't load.
 - **Backend (`packages/core`)**: decodes in the browser with Web Workers; nothing is sent to a server.
-  Six methods (Vigenère, Beaufort, Autokey, keyword alphabet, Playfair, columnar), ranked by how
+  Six keyword methods (Vigenère, Beaufort, Autokey, keyword alphabet, Playfair, columnar) and eleven that
+  need no keyword (Caesar, Atbash, A1Z26, Morse, binary, tap code, cryptograms and more), ranked by how
   much each result reads like English. The two halves meet in `packages/web/CONTRACT.md`.
 
 ## Parallel or sequential
@@ -32,7 +33,7 @@ Then open http://localhost:8000/
 ## Learn more
 
 - [Docs](docs/README.md): using the app, how it works, how to extend it
-- [Practice puzzles](tests/README.md): twelve coded texts, photos and videos to solve
+- [Practice puzzles](tests/README.md): twenty-one coded texts, images, videos and sounds to solve
 
 ## Deploy on Vercel
 
@@ -64,8 +65,10 @@ Uses Node's built-in test runner; nothing to install.
 
 | File | Job |
 | --- | --- |
-| `core/src/index.js` | What the web app imports: `createSolver`, `getCapabilities`, `workerCount` |
-| `core/src/ciphers.js` | The six decoders, and text to letters and back |
+| `core/src/index.js` | What the web app imports: `createSolver`, `getCapabilities`, `workerCount`, `countTries` |
+| `core/src/ciphers.js` | The six keyword decoders, and text to letters and back |
+| `core/src/keyless.js` | The methods that need no keyword |
+| `core/src/cryptogram.js` | Works out an unknown swapped alphabet |
 | `core/src/score.js` | English score from 0 to 1 |
 | `core/src/trigrams.js` | Generated letter statistics; rebuild with `core/tools/build-trigrams.mjs` |
 | `core/src/plan.js` | Settings to number of workers |
@@ -79,8 +82,8 @@ Uses Node's built-in test runner; nothing to install.
 | `web/src/app.js` | Draws progress and results; the file a new look changes most |
 | `web/src/backend.js` | Finds your backend, falls back to the mock |
 | `web/src/mock-solver.js` | Placeholder results only; never decodes |
-| `web/src/media-input.js` | The Text, Photo, Video switch |
-| `web/src/media/` | Reads the code out of a photo or video, on the device |
+| `web/src/media-input.js` | The Text, Image, Video and Audio headers |
+| `web/src/media/` | Reads codes out of images, videos and sound, on the device |
 | `web/vendor/tesseract/` | Text recognition engine (Apache-2.0), copied by `npm run copy-ocr` |
 | `web/src/packs/` | Keyword packs (band top 100, classic keys, Gravity Falls); add a franchise by copying one |
 | `web/src/methods.js` | Method names and tags shown on chips, the log and results |

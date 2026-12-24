@@ -28,7 +28,7 @@ test('frame times stay inside the video and under the cap', () => {
   assert.ok(long[0] > 0 && long.at(-1) < 3600);
 });
 test('wrong or huge files are refused', () => {
-  assert.throws(() => checkFile('photo', { type: 'text/html', size: 5 }), /not a photo/);
+  assert.throws(() => checkFile('photo', { type: 'text/html', size: 5 }), /not an image/);
   assert.throws(() => checkFile('video', { type: 'video/mp4', size: 1e12 }), /over 300 MB/);
   checkFile('photo', { type: 'image/png', size: 5 });
 });
